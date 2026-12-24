@@ -116,6 +116,7 @@
       width:100%;padding:11px;border-radius:12px;
       border:1px solid #3d4454;background:#14161c;color:#fff;font-size:14px;
     }
+    input:focus{outline:none;border-color:var(--gold)}
     button.primary{
       background:linear-gradient(135deg,#f7d36b,#d49b1a);
       color:#121212;border:none;font-weight:800;cursor:pointer;
@@ -147,6 +148,19 @@
     .nav button.active{color:var(--gold);font-weight:800;box-shadow:inset 0 2px 0 var(--gold)}
     .hidden{display:none}
     .small{font-size:12px;color:var(--muted)}
+    .offline-gate{
+      position:fixed;inset:0;z-index:25;
+      background:rgba(12,13,16,.98);
+      display:flex;align-items:center;justify-content:center;
+      padding:20px;
+    }
+    .offline-box{
+      width:100%;max-width:420px;
+      background:var(--panel);border:1px solid rgba(245,197,66,.35);
+      border-radius:20px;padding:22px;text-align:center;
+      box-shadow:0 18px 40px rgba(0,0,0,.6);
+    }
+    .offline-box h2{margin:0 0 8px;color:#ffe38e;font-size:19px}
   </style>
 </head>
 <body>
@@ -159,6 +173,16 @@
       </div>
     </div>
     <div class="mmt-pill" id="todayLabel">MMT</div>
+  </div>
+
+  <!-- ONLINE-ONLY GATE -->
+  <div id="offlineGate" class="offline-gate hidden">
+    <div class="offline-box">
+      <h2>Online ချိတ်ဆက်ရန် လိုအပ်ပါသည်</h2>
+      <p class="small" id="offlineReason">အင်တာနက် သို့မဟုတ် Live Server ချိတ်ဆက်မှု မရသေးပါ။ Online ဖြစ်မှသာ အသုံးပြုနိုင်မည်။</p>
+      <button class="primary" style="margin-top:12px" onclick="pullFromCloud()">Retry Connection</button>
+      <button class="ghost" style="margin-top:9px" onclick="openAdminFromGate()">Admin PIN Login</button>
+    </div>
   </div>
 
   <section id="tab-home" class="wrap">
@@ -198,7 +222,7 @@
     <div class="card">
       <h3>Admin Support</h3>
       <p class="small">ဝန်ဆောင်မှု၊ ငွေသွင်း/ငွေထုတ် သို့မဟုတ် အကူအညီအတွက် Telegram မှ ဆက်သွယ်ပါ။</p>
-      <a id="tgLink" class="tg" href="https://t.me/your_admin_username" target="_blank" rel="noopener" onclick="openTelegram(event)">Telegram မှ ဆက်သွယ်ရန်</a>
+      <a id="tgLink" class="tg" href="https://t.me/kochan3209" target="_blank" rel="noopener" onclick="openTelegram(event)">Telegram မှ ဆက်သွယ်ရန်</a>
     </div>
   </section>
 
@@ -216,9 +240,6 @@
         <h3 style="margin:0">Admin ထိန်းချုပ်ခန်း</h3>
         <button class="ghost" style="width:auto;padding:6px 12px;font-size:12px" onclick="lockAdmin()">Lock</button>
       </div>
-
-      <label>Firebase Realtime DB Base URL</label>
-      <input id="dbUrlInput" placeholder="https://singapore-2d-default-rtdb.asia-southeast1.firebasedatabase.app" />
 
       <label style="margin-top:10px">ရက်စွဲ - မြန်မာစံတော်ချိန် (YYYY-MM-DD)</label>
       <input type="date" id="adminDate" />
@@ -258,21 +279,49 @@
     ];
     const ADMIN_PIN = '15002003';
     const WRONG_PIN_MSG = 'ထိန်ချုပ်မရနိုင်သော စတော့ဖြစ်သည်';
-    const STORAGE_KEY = 'sg2d_live_mmt_v2';
+    const STORAGE_KEY = 'sg2d_live_mmt_v5';
     const DEFAULT_DB_URL = 'https://singapore-2d-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const DEFAULT_TG_LINK = 'https://t.me/kochan3209';
     const CLOSED_TEXT = 'We are closed every SUNDAY';
     const MMT_OFFSET_MS = (6 * 60 + 30) * 60 * 1000;
     let adminUnlocked = false;
+    let isOnlineVerified = false;
+
+    function updateGateUI() {
+      const gate = document.getElementById('offlineGate');
+      const reason = document.getElementById('offlineReason');
+      if (adminUnlocked) {
+        gate.classList.add('hidden');
+        return;
+      }
+      if (!navigator.onLine) {
+        reason.textContent = 'အင်တာနက် ပိတ်ထားပါသည်။ Online ချိတ်မှသာ User များ အသုံးပြုနိုင်မည်။';
+        gate.classList.remove('hidden');
+        return;
+      }
+      if (!isOnlineVerified) {
+        reason.textContent = 'Live Server ချိတ်ဆက်မှု စစ်ဆေးနေသည် သို့မဟုတ် မရသေးပါ။';
+        gate.classList.remove('hidden');
+        return;
+      }
+      gate.classList.add('hidden');
+    }
+
+    function openAdminFromGate() {
+      document.getElementById('offlineGate').classList.add('hidden');
+      const settingsBtn = document.querySelectorAll('.nav button')[3];
+      switchTab('settings', settingsBtn);
+    }
 
     function normalizeTelegramLink(raw) {
       const val = (raw || '').trim();
-      if (!val) return 'https://t.me/your_admin_username';
+      if (!val) return DEFAULT_TG_LINK;
       if (val.startsWith('tg://')) return val;
       const cleaned = val
         .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '')
         .replace(/^@+/, '')
         .split(/[/?#]/)[0];
-      return cleaned ? `https://t.me/${cleaned}` : 'https://t.me/your_admin_username';
+      return cleaned ? `https://t.me/${cleaned}` : DEFAULT_TG_LINK;
     }
 
     function openTelegram(e) {
@@ -305,17 +354,20 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        parsed.dbUrl = (parsed.dbUrl || DEFAULT_DB_URL).replace(/\/+$/, '');
-        parsed.tgLink = normalizeTelegramLink(parsed.tgLink || 'https://t.me/your_admin_username');
-        return parsed;
+        parsed.tgLink = normalizeTelegramLink(parsed.tgLink || DEFAULT_TG_LINK);
+        return { tgLink: parsed.tgLink, byDate: parsed.byDate || {} };
       }
-      return { dbUrl: DEFAULT_DB_URL, tgLink: 'https://t.me/your_admin_username', byDate: {} };
+      return { tgLink: DEFAULT_TG_LINK, byDate: {} };
     }
 
     let store = loadStore();
     function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
 
     function switchTab(name, btn) {
+      if (name !== 'settings' && !adminUnlocked && (!navigator.onLine || !isOnlineVerified)) {
+        updateGateUI();
+        return;
+      }
       ['home','history','support','settings'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
       });
@@ -325,6 +377,7 @@
     }
 
     function tickLiveSetValue() {
+      if (!adminUnlocked && (!navigator.onLine || !isOnlineVerified)) return;
       const setNum = (1000 + Math.random() * 900).toFixed(2);
       const valNum = (30000 + Math.random() * 60000).toFixed(2);
       document.getElementById('setVal').textContent = setNum;
@@ -336,17 +389,27 @@
       document.getElementById('updatedText').textContent = `${mmt.dateStr} ${mmt.timeStr}`;
     }
 
+    function getVisibleSlotValue(dateStr, slotIndex, mmt) {
+      const dayNums = store.byDate[dateStr] || [];
+      const rawVal = (dayNums[slotIndex] || '').trim();
+      if (!rawVal) return '**';
+      if (dateStr < mmt.dateStr) {
+        return rawVal.padStart(2, '0').slice(-2);
+      }
+      if (dateStr === mmt.dateStr && mmt.minutes >= SLOTS[slotIndex].minutes) {
+        return rawVal.padStart(2, '0').slice(-2);
+      }
+      return '**';
+    }
+
     function renderSlots() {
       const mmt = getMMTParts();
-      const dayNums = store.byDate[mmt.dateStr] || ['','','','','',''];
       const grid = document.getElementById('slotsGrid');
       grid.innerHTML = '';
 
       SLOTS.forEach((slot, i) => {
-        const unlocked = mmt.minutes >= slot.minutes;
-        const val = (dayNums[i] || '').trim();
-        const isOpen = unlocked && !!val;
-        const display = isOpen ? val.padStart(2, '0').slice(-2) : '**';
+        const display = getVisibleSlotValue(mmt.dateStr, i, mmt);
+        const isOpen = display !== '**';
 
         const el = document.createElement('div');
         el.className = 'slot';
@@ -359,6 +422,7 @@
     }
 
     function renderHistory() {
+      const mmt = getMMTParts();
       const list = document.getElementById('historyList');
       const dates = Object.keys(store.byDate).sort().reverse();
       if (!dates.length) {
@@ -366,8 +430,7 @@
         return;
       }
       list.innerHTML = dates.map(d => {
-        const arr = store.byDate[d] || [];
-        const cells = SLOTS.map((_, i) => `<span>${(arr[i] || '**') || '**'}</span>`).join('');
+        const cells = SLOTS.map((_, i) => `<span>${getVisibleSlotValue(d, i, mmt)}</span>`).join('');
         return `<div class="hist-item"><div class="hist-top"><span>${d}</span><span>6 Slots (MMT)</span></div><div class="hist-nums">${cells}</div></div>`;
       }).join('');
     }
@@ -385,11 +448,11 @@
       document.getElementById('pinInput').value = '';
       document.getElementById('adminLockCard').classList.add('hidden');
       document.getElementById('adminPanel').classList.remove('hidden');
+      updateGateUI();
 
       const d = getMMTParts().dateStr;
-      document.getElementById('dbUrlInput').value = store.dbUrl || DEFAULT_DB_URL;
       document.getElementById('adminDate').value = d;
-      document.getElementById('tgInput').value = store.tgLink || '';
+      document.getElementById('tgInput').value = store.tgLink || DEFAULT_TG_LINK;
       loadDateInputs(d);
     }
 
@@ -398,6 +461,7 @@
       document.getElementById('adminPanel').classList.add('hidden');
       document.getElementById('adminLockCard').classList.remove('hidden');
       document.getElementById('pinError').textContent = '';
+      updateGateUI();
     }
 
     function loadDateInputs(d) {
@@ -406,8 +470,8 @@
     }
 
     async function pushToCloud() {
-      const base = (store.dbUrl || DEFAULT_DB_URL).replace(/\/+$/, '');
-      if (!base) return false;
+      const base = DEFAULT_DB_URL.replace(/\/+$/, '');
+      if (!base || !navigator.onLine) return false;
       const res = await fetch(`${base}/singapore2d.json`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
@@ -417,63 +481,19 @@
     }
 
     async function pullFromCloud() {
-      const base = (store.dbUrl || DEFAULT_DB_URL).replace(/\/+$/, '');
+      const base = DEFAULT_DB_URL.replace(/\/+$/, '');
       const status = document.getElementById('syncStatus');
       status.textContent = CLOSED_TEXT;
-      if (!base) return;
+      if (!base || !navigator.onLine) {
+        isOnlineVerified = false;
+        updateGateUI();
+        return;
+      }
       try {
         const res = await fetch(`${base}/singapore2d.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
+        isOnlineVerified = true;
         if (data) {
           store.byDate = data.byDate || store.byDate;
-          store.tgLink = normalizeTelegramLink(data.tgLink || store.tgLink);
-          saveLocal();
-          document.getElementById('tgLink').href = store.tgLink;
-          renderSlots();
-          renderHistory();
-        }
-      } catch (e) {
-        // Offline ဖြစ်လည်း closed text ပဲ ဆက်ပြထားမည်
-      }
-    }
-
-    async function saveAdminData() {
-      if (!adminUnlocked) {
-        document.getElementById('saveMsg').textContent = WRONG_PIN_MSG;
-        return;
-      }
-      const d = document.getElementById('adminDate').value || getMMTParts().dateStr;
-      const nums = [];
-      for (let i = 0; i < 6; i++) {
-        nums.push(document.getElementById('s' + i).value.replace(/\D/g, '').slice(0, 2));
-      }
-      store.dbUrl = (document.getElementById('dbUrlInput').value.trim() || DEFAULT_DB_URL).replace(/\/+$/, '');
-      store.byDate[d] = nums;
-      store.tgLink = normalizeTelegramLink(document.getElementById('tgInput').value);
-      saveLocal();
-
-      document.getElementById('tgInput').value = store.tgLink;
-      document.getElementById('tgLink').href = store.tgLink;
-      renderSlots();
-      renderHistory();
-
-      const ok = await pushToCloud();
-      document.getElementById('saveMsg').textContent = ok
-        ? `${d} မှတ်တမ်းကို Cloud မှာ Live တင်ပြီးပါပြီ။`
-        : `${d} မှတ်တမ်းကို ဖုန်းထဲ သိမ်းပြီးပါပြီ။`;
-    }
-
-    document.getElementById('adminDate').addEventListener('change', e => loadDateInputs(e.target.value));
-    document.getElementById('tgLink').href = store.tgLink;
-
-    tickLiveSetValue();
-    renderSlots();
-    pullFromCloud();
-    setInterval(tickLiveSetValue, 900);
-    setInterval(renderSlots, 1000);
-    setInterval(pullFromCloud, 4000);
-  </script>
-</body>
-</html>
-
+          store.tgLink = normalizeTelegramLink(data.tg
