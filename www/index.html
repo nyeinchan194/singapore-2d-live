@@ -182,8 +182,8 @@
   <div id="offlineGate" class="offline-gate hidden">
     <div class="offline-box">
       <h2>အင်တာနက် ချိတ်ဆက်ရန် လိုအပ်ပါသည်</h2>
-      <p class="small">Offline ဖြစ်နေသောကြောင့် App ကို အသုံးပြု၍ မရပါ။ Online ချိတ်ဆက်ပြီးမှ ပြန်ဖွင့်ပါ။</p>
-      <button class="primary" style="margin-top:12px" onclick="checkConnectionNow()">Retry Connection</button>
+      <p class="small" id="offlineReason">အင်တာနက် ချိတ်ဆက်မှု စစ်ဆေးနေပါသည်။</p>
+      <button class="primary" style="margin-top:12px" onclick="retryOnlineCheck()">Retry Connection</button>
       <button class="ghost" style="margin-top:9px" onclick="openAdminFromGate()">Admin PIN Login</button>
     </div>
   </div>
@@ -282,23 +282,30 @@
     ];
     const ADMIN_PIN = '15002003';
     const WRONG_PIN_MSG = 'ထိန်ချုပ်မရနိုင်သော စတော့ဖြစ်သည်';
-    const STORAGE_KEY = 'sg2d_live_mmt_v10';
+    const STORAGE_KEY = 'sg2d_live_mmt_v12';
     const DEFAULT_DB_URL = 'https://singapore-2d-default-rtdb.asia-southeast1.firebasedatabase.app';
     const DEFAULT_TG_LINK = 'https://t.me/kochan3209';
     const CLOSED_TEXT = 'We are closed every SUNDAY';
     const MMT_OFFSET_MS = (6 * 60 + 30) * 60 * 1000;
     let adminUnlocked = false;
-    let offlineDetected = false;
+    let cloudReachable = true;
+    let failStreak = 0;
     let sweepStep = 0;
     let lastRenderedSig = '';
 
-    function isOffline() {
-      return !adminUnlocked && offlineDetected;
+    function canUserUseApp() {
+      return adminUnlocked || cloudReachable;
     }
 
-    function updateGateUI() {
+    function updateGateUI(msg) {
       const gate = document.getElementById('offlineGate');
-      gate.classList.toggle('hidden', !isOffline());
+      const reason = document.getElementById('offlineReason');
+      if (canUserUseApp()) {
+        gate.classList.add('hidden');
+        return;
+      }
+      if (msg) reason.textContent = msg;
+      gate.classList.remove('hidden');
     }
 
     function openAdminFromGate() {
@@ -307,10 +314,9 @@
       switchTab('settings', settingsBtn);
     }
 
-    function checkConnectionNow() {
-      offlineDetected = false;
-      updateGateUI();
-      pullFromCloud();
+    function retryOnlineCheck() {
+      updateGateUI('Server ချိတ်ဆက်မှု ပြန်စစ်ဆေးနေပါသည်...');
+      pullFromCloud(true);
     }
 
     function normalizeTelegramLink(raw) {
@@ -364,8 +370,8 @@
     function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); }
 
     function switchTab(name, btn) {
-      if (name !== 'settings' && isOffline()) {
-        updateGateUI();
+      if (name !== 'settings' && !canUserUseApp()) {
+        updateGateUI('Offline ဖြစ်နေသောကြောင့် အသုံးပြု၍ မရပါ။');
         return;
       }
       ['home','history','support','settings'].forEach(t => {
@@ -399,7 +405,7 @@
     }
 
     function tickLiveSetValue() {
-      if (isOffline()) return;
+      if (!canUserUseApp()) return;
       const mmt = getMMTParts();
       const target2D = getActiveTarget2D(mmt);
       const dayNums = store.byDate[mmt.dateStr] || [];
@@ -507,11 +513,4 @@
       updateGateUI();
 
       const d = getMMTParts().dateStr;
-      document.getElementById('adminDate').value = d;
-      document.getElementById('tgInput').value = store.tgLink || DEFAULT_TG_LINK;
-      loadDateInputs(d);
-    }
-
-    function lockAdmin() {
-      adminUnlocked = false;
-      document.getElementById('admin
+      document.getE
