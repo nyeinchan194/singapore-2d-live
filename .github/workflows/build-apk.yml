@@ -1,6 +1,8 @@
 name: Build Singapore 2D APK
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -27,4 +29,4 @@ jobs:
         with:
           name: singapore-2d-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-
+          
