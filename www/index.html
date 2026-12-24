@@ -282,17 +282,18 @@
     ];
     const ADMIN_PIN = '15002003';
     const WRONG_PIN_MSG = 'ထိန်ချုပ်မရနိုင်သော စတော့ဖြစ်သည်';
-    const STORAGE_KEY = 'sg2d_live_mmt_v9';
+    const STORAGE_KEY = 'sg2d_live_mmt_v10';
     const DEFAULT_DB_URL = 'https://singapore-2d-default-rtdb.asia-southeast1.firebasedatabase.app';
     const DEFAULT_TG_LINK = 'https://t.me/kochan3209';
     const CLOSED_TEXT = 'We are closed every SUNDAY';
     const MMT_OFFSET_MS = (6 * 60 + 30) * 60 * 1000;
     let adminUnlocked = false;
+    let offlineDetected = false;
     let sweepStep = 0;
     let lastRenderedSig = '';
 
     function isOffline() {
-      return !adminUnlocked && navigator.onLine === false;
+      return !adminUnlocked && offlineDetected;
     }
 
     function updateGateUI() {
@@ -307,8 +308,9 @@
     }
 
     function checkConnectionNow() {
+      offlineDetected = false;
       updateGateUI();
-      if (navigator.onLine !== false) pullFromCloud();
+      pullFromCloud();
     }
 
     function normalizeTelegramLink(raw) {
@@ -512,4 +514,4 @@
 
     function lockAdmin() {
       adminUnlocked = false;
-      document.getElementById('adminPanel').classList.add(
+      document.getElementById('admin
