@@ -25,9 +25,6 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Initialize Capacitor Android project
         run: |
           npm init -y
@@ -36,9 +33,18 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Ensure cleartext & SDK compatibility
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = "android/app/src/main/res/xml/network_security_config.xml";
+            fs.mkdirSync("android/app/src/main/res/xml", { recursive: true });
+            fs.writeFileSync(path, `<?xml version="1.0" encoding="utf-8"?><network-security-config><base-config cleartextTrafficPermitted="true"/></network-security-config>`);
+          '
+
       - name: Build Debug APK
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --stacktrace
+        run: chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
