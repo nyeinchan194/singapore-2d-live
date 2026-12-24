@@ -8,16 +8,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-
       - name: Build Capacitor APK
         run: |
           npm init -y
@@ -26,7 +23,6 @@ jobs:
           npx cap add android
           cd android
           ./gradlew assembleDebug
-
       - uses: actions/upload-artifact@v4
         with:
           name: singapore-2d-apk
