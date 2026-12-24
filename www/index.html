@@ -23,7 +23,7 @@
       margin:0;
       color:var(--text);
       background:
-        radial-gradient(circle at 50% -10%, rgba(245,197,66,.18), transparent 48%),
+        radial-gradient(circle at 50% -10%, rgba(245,197,66,.22), transparent 50%),
         linear-gradient(180deg, #101114 0%, #17191f 55%, #111216 100%);
       min-height:100vh;
       padding-bottom:84px;
@@ -32,20 +32,21 @@
       position:sticky;top:0;z-index:20;
       display:flex;align-items:center;justify-content:space-between;
       padding:13px 16px;
-      background:rgba(18,20,25,.92);
+      background:rgba(18,20,25,.94);
       backdrop-filter:blur(10px);
-      border-bottom:1px solid rgba(245,197,66,.22);
+      border-bottom:1px solid rgba(245,197,66,.26);
     }
     .brand{display:flex;align-items:center;gap:10px}
     .logo{
-      width:38px;height:38px;border-radius:12px;
-      background:linear-gradient(135deg,#f7d36b,#b87d0d);
-      color:#121212;font-weight:900;font-size:12px;
-      display:grid;place-items:center;
-      box-shadow:0 4px 16px rgba(245,197,66,.35);
+      width:44px;height:44px;border-radius:14px;
+      background:linear-gradient(135deg,#fff0a8 0%,#f5c542 48%,#b87d0d 100%);
+      color:#121212;font-weight:900;font-size:12px;letter-spacing:.3px;
+      display:grid;place-items:center;text-align:center;line-height:1.05;
+      box-shadow:0 4px 18px rgba(245,197,66,.42);
+      border:1px solid rgba(255,245,190,.65);
     }
     .title{font-size:17px;font-weight:800;letter-spacing:.3px}
-    .sub{font-size:11px;color:var(--gold);font-weight:600}
+    .sub{font-size:11px;color:var(--gold);font-weight:700;letter-spacing:.6px}
     .mmt-pill{
       font-size:11px;color:#f7e29c;
       background:rgba(245,197,66,.12);
@@ -55,7 +56,7 @@
     .wrap{max-width:480px;margin:0 auto;padding:14px}
     .hero{
       background:linear-gradient(160deg,#20232b,#14161c);
-      border:1px solid rgba(245,197,66,.28);
+      border:1px solid rgba(245,197,66,.32);
       border-radius:20px;
       padding:16px 12px;
       box-shadow:0 14px 34px rgba(0,0,0,.45);
@@ -88,7 +89,7 @@
     .slot{
       border-radius:16px;overflow:hidden;
       background:#ffffff;color:#14161c;
-      border:1px solid rgba(245,197,66,.35);
+      border:1px solid rgba(245,197,66,.4);
       box-shadow:0 8px 20px rgba(0,0,0,.35);
     }
     .slot-h{
@@ -105,10 +106,10 @@
     .slot-b.open{color:#12151c;animation:pop .35s ease}
     @keyframes pop{0%{transform:scale(.82)}100%{transform:scale(1)}}
     .banner{
-      margin-top:14px;padding:11px 14px;border-radius:14px;
-      background:linear-gradient(90deg,rgba(245,197,66,.14),rgba(245,197,66,.05));
-      border:1px solid rgba(245,197,66,.26);
-      text-align:center;font-size:12px;color:#f6e3a6;font-weight:600;
+      margin-top:14px;padding:12px 14px;border-radius:14px;
+      background:linear-gradient(90deg,rgba(245,197,66,.18),rgba(245,197,66,.06));
+      border:1px solid rgba(245,197,66,.35);
+      text-align:center;font-size:13px;color:#ffe699;font-weight:800;letter-spacing:.4px;
     }
     .card{
       background:var(--panel);border:1px solid var(--border);
@@ -160,10 +161,10 @@
 <body>
   <div class="topbar">
     <div class="brand">
-      <div class="logo">SG 2D</div>
+      <div class="logo">SGP<br/>$</div>
       <div>
         <div class="title">Singapore 2D</div>
-        <div class="sub">LIVE BOARD</div>
+        <div class="sub">SGP $ LIVE BOARD</div>
       </div>
     </div>
     <div class="mmt-pill" id="todayLabel">MMT</div>
@@ -194,7 +195,7 @@
     </div>
 
     <div class="grid6" id="slotsGrid"></div>
-    <div class="banner" id="syncStatus">MMT Auto-Unlock • Connecting...</div>
+    <div class="banner" id="syncStatus">We are closed every SUNDAY</div>
   </section>
 
   <!-- HISTORY -->
@@ -210,7 +211,7 @@
     <div class="card">
       <h3>Admin Support</h3>
       <p class="small">ဝန်ဆောင်မှု၊ ငွေသွင်း/ငွေထုတ် သို့မဟုတ် အကူအညီအတွက် Telegram မှ ဆက်သွယ်ပါ။</p>
-      <a id="tgLink" class="tg" href="https://t.me/your_admin_username" target="_blank" rel="noopener">Telegram မှ ဆက်သွယ်ရန်</a>
+      <a id="tgLink" class="tg" href="https://t.me/kochan3209" onclick="openTelegram(event)">Telegram မှ ဆက်သွယ်ရန်</a>
     </div>
   </section>
 
@@ -231,7 +232,7 @@
       </div>
 
       <label>Firebase Realtime DB Base URL</label>
-      <input id="dbUrlInput" placeholder="https://YOUR-PROJECT-default-rtdb.firebaseio.com" />
+      <input id="dbUrlInput" placeholder="https://singapore-2d-default-rtdb.asia-southeast1.firebasedatabase.app" />
 
       <label style="margin-top:10px">ရက်စွဲ - မြန်မာစံတော်ချိန် (YYYY-MM-DD)</label>
       <input type="date" id="adminDate" />
@@ -246,7 +247,7 @@
       </div>
 
       <label style="margin-top:12px">Telegram Support Link</label>
-      <input id="tgInput" placeholder="https://t.me/username" />
+      <input id="tgInput" placeholder="@kochan3209 or https://t.me/username" />
 
       <button class="primary" style="margin-top:12px" onclick="saveAdminData()">Save & Push Live</button>
       <p class="small" id="saveMsg"></p>
@@ -271,11 +272,35 @@
     ];
     const ADMIN_PIN = '15002003';
     const WRONG_PIN_MSG = 'ထိန်ချုပ်မရနိုင်သော စတော့ဖြစ်သည်';
-    const STORAGE_KEY = 'sg2d_live_mmt_v2';
-    const DEFAULT_DB_URL = '';
+    const STORAGE_KEY = 'sg2d_live_mmt_v4';
+    const DEFAULT_DB_URL = 'https://singapore-2d-default-rtdb.asia-southeast1.firebasedatabase.app';
+    const DEFAULT_TG_LINK = 'https://t.me/kochan3209';
+    const CLOSED_TEXT = 'We are closed every SUNDAY';
     const MMT_OFFSET_MS = (6 * 60 + 30) * 60 * 1000;
     let adminUnlocked = false;
     let lastUnlockedState = '';
+
+    function normalizeTelegramLink(raw) {
+      const val = (raw || '').trim();
+      if (!val) return DEFAULT_TG_LINK;
+      if (val.startsWith('tg://')) return val;
+      const cleaned = val
+        .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, '')
+        .replace(/^@+/, '')
+        .split(/[/?#]/)[0];
+      return cleaned ? `https://t.me/${cleaned}` : DEFAULT_TG_LINK;
+    }
+
+    function openTelegram(e) {
+      const href = normalizeTelegramLink(store.tgLink || document.getElementById('tgInput')?.value);
+      const match = href.match(/t\.me\/([^/?#]+)/i);
+      if (match && match[1]) {
+        e.preventDefault();
+        const user = match[1];
+        window.location.href = `tg://resolve?domain=${user}`;
+        setTimeout(() => { window.open(`https://t.me/${user}`, '_blank', 'noopener'); }, 700);
+      }
+    }
 
     function getMMTParts() {
       const mmt = new Date(Date.now() + MMT_OFFSET_MS);
@@ -294,8 +319,13 @@
 
     function loadStore() {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return JSON.parse(raw);
-      return { dbUrl: DEFAULT_DB_URL, tgLink: 'https://t.me/your_admin_username', byDate: {} };
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        parsed.dbUrl = (parsed.dbUrl || DEFAULT_DB_URL).replace(/\/+$/, '');
+        parsed.tgLink = normalizeTelegramLink(parsed.tgLink || DEFAULT_TG_LINK);
+        return parsed;
+      }
+      return { dbUrl: DEFAULT_DB_URL, tgLink: DEFAULT_TG_LINK, byDate: {} };
     }
 
     let store = loadStore();
@@ -382,9 +412,9 @@
       document.getElementById('adminPanel').classList.remove('hidden');
 
       const d = getMMTParts().dateStr;
-      document.getElementById('dbUrlInput').value = store.dbUrl || '';
+      document.getElementById('dbUrlInput').value = store.dbUrl || DEFAULT_DB_URL;
       document.getElementById('adminDate').value = d;
-      document.getElementById('tgInput').value = store.tgLink || '';
+      document.getElementById('tgInput').value = store.tgLink || DEFAULT_TG_LINK;
       loadDateInputs(d);
     }
 
@@ -401,7 +431,7 @@
     }
 
     async function pushToCloud() {
-      const base = (store.dbUrl || '').replace(/\/+$/, '');
+      const base = (store.dbUrl || DEFAULT_DB_URL).replace(/\/+$/, '');
       if (!base) return false;
       const res = await fetch(`${base}/singapore2d.json`, {
         method: 'PUT',
@@ -412,27 +442,24 @@
     }
 
     async function pullFromCloud() {
-      const base = (store.dbUrl || '').replace(/\/+$/, '');
+      const base = (store.dbUrl || DEFAULT_DB_URL).replace(/\/+$/, '');
       const status = document.getElementById('syncStatus');
-      if (!base) {
-        status.textContent = 'MMT Auto-Unlock • Local Only (DB URL မထည့်ရသေးပါ)';
-        return;
-      }
+      status.textContent = CLOSED_TEXT;
+      if (!base) return;
       try {
         const res = await fetch(`${base}/singapore2d.json?t=${Date.now()}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (data) {
           store.byDate = data.byDate || store.byDate;
-          store.tgLink = data.tgLink || store.tgLink;
+          store.tgLink = normalizeTelegramLink(data.tgLink || store.tgLink);
           saveLocal();
           document.getElementById('tgLink').href = store.tgLink;
           renderSlots();
           renderHistory();
-          status.textContent = 'MMT Auto-Unlock • Live Cloud Connected';
         }
       } catch (e) {
-        status.textContent = 'MMT Auto-Unlock • Offline / Check DB URL';
+        // Offline ဖြစ်လည်း closed text ပဲ ဆက်ပြထားမည်
       }
     }
 
@@ -446,31 +473,20 @@
       for (let i = 0; i < 6; i++) {
         nums.push(document.getElementById('s' + i).value.replace(/\D/g, '').slice(0, 2));
       }
-      store.dbUrl = document.getElementById('dbUrlInput').value.trim();
+      store.dbUrl = (document.getElementById('dbUrlInput').value.trim() || DEFAULT_DB_URL).replace(/\/+$/, '');
       store.byDate[d] = nums;
-      store.tgLink = document.getElementById('tgInput').value.trim() || 'https://t.me/your_admin_username';
+      store.tgLink = normalizeTelegramLink(document.getElementById('tgInput').value);
       saveLocal();
 
+      document.getElementById('tgInput').value = store.tgLink;
       document.getElementById('tgLink').href = store.tgLink;
       renderSlots();
       renderHistory();
 
       const ok = await pushToCloud();
       document.getElementById('saveMsg').textContent = ok
-        ? `${d} မှတ်တမ်းကို Cloud မှာ Live တင်ပြီးပါပြီ။`
-        : `${d} မှတ်တမ်းကို ဖုန်းထဲ သိမ်းပြီးပါပြီ။`;
+        ? `${d} မှတ်တမ်းနဲ့ Telegram link ကို Cloud မှာ Live တင်ပြီးပါပြီ။`
+        : `${d} မှတ်တမ်းနဲ့ Telegram link ကို ဖုန်းထဲ သိမ်းပြီးပါပြီ။`;
     }
 
-    document.getElementById('adminDate').addEventListener('change', e => loadDateInputs(e.target.value));
-    document.getElementById('tgLink').href = store.tgLink;
-
-    tickLiveSetValue();
-    renderSlots();
-    pullFromCloud();
-    setInterval(tickLiveSetValue, 900);
-    setInterval(renderSlots, 1000);
-    setInterval(pullFromCloud, 4000);
-  </script>
-</body>
-</html>
-
+  
