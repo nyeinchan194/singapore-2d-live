@@ -221,12 +221,12 @@
       <div class="live-row">
         <div class="sv-box">
           <div class="sv-label">SET</div>
-          <div class="sv-val" id="setVal">-71.764.0</div>
+          <div class="sv-val" id="setVal">2543.41</div>
         </div>
-        <div class="main-2d" id="live2d">★</div>
+        <div class="main-2d" id="live2d">11</div>
         <div class="sv-box">
           <div class="sv-label">VALUE</div>
-          <div class="sv-val" id="valVal">-503.661.5</div>
+          <div class="sv-val" id="valVal">3645.41</div>
         </div>
       </div>
 
@@ -331,9 +331,11 @@
       telegramLink: "https://t.me/your_admin",
       results: {},
       publishedAt: 0,
-      lastPublishedSlot: ""
+      lastPublishedSlot: "",
+      lastUpdatedTime: ""
     };
 
+    let latestHistoryTime = "";
     let serverOffsetMs = null;
     let dbConnected = false;
     let dbSynced = false;
@@ -381,13 +383,45 @@
       return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
+    function format6DigitDecimal(num) {
+      const clamped = Math.max(0, Math.min(9999.99, Math.abs(Number(num) || 0)));
+      return clamped.toFixed(2).padStart(7, "0");
+    }
+
     function lastDigit(str) {
       const m = String(str).match(/(\d)(?!.*\d)/);
       return m ? m[1] : "0";
     }
 
-    let setNum = -71.764;
-    let valNum = -503.6615;
+    function renderUpdatedTime() {
+      const timeStr = state.lastUpdatedTime || latestHistoryTime;
+      document.getElementById("updatedText").textContent = timeStr
+        ? "Updated : " + timeStr
+        : "Updated : ---- -- -- --:--:--";
+    }
+
+    let setNum = 2543.41;
+    let valNum = 3645.41;
+
+    function tickSetValueAnd2D() {
+      const serverNowMs = getOnlineServerNow()?.getTime() || 0;
+      const frozen = state.publishedAt && (serverNowMs - state.publishedAt < 5 * 60 * 1000);
+      if (frozen && state.lastPublishedSlot) {
+        const frozenVal = state.results?.[state.lastPublishedSlot];
+        if (frozenVal) {
+          document.getElementById("live2d").textContent = frozenVal;
+          return;
+        }
+      }
+
+      setNum += (Math.random() - 0.5) * 18.5;
+      valNum += (Math.random() - 0.5) * 24.5;
+      const setStr = format6DigitDecimal(setNum);
+      const valStr = format6DigitDecimal(valNum);
+      document.getElementById("setVal").textContent = setStr;
+      document.getElementById("valVal").textContent = valStr;
+      document.getElementById("live2d").textContent = lastDigit(setStr) + lastDigit(valStr);
+    }
 
     setInterval(() => {
       if (!isOnlineReady()) {
@@ -399,20 +433,13 @@
 
       document.getElementById("mmtClock").textContent = "MMT " + formatMMT(mmt).split(" ")[1];
       document.getElementById("closedBanner").style.display = mmt.getDay() === 0 ? "block" : "none";
-
-      const serverNowMs = getOnlineServerNow().getTime();
-      const frozen = state.publishedAt && (serverNowMs - state.publishedAt < 5 * 60 * 1000);
-      if (!frozen) {
-        setNum += (Math.random() - 0.5) * 2.4;
-        valNum += (Math.random() - 0.5) * 9.5;
-        const setStr = setNum.toFixed(1);
-        const valStr = valNum.toFixed(1);
-        document.getElementById("setVal").textContent = setStr;
-        document.getElementById("valVal").textContent = valStr;
-        document.getElementById("live2d").textContent = lastDigit(setStr) + lastDigit(valStr);
-      }
       renderSlots(mmt);
     }, 1000);
+
+    setInterval(() => {
+      if (!isOnlineReady()) return;
+      tickSetValueAnd2D();
+    }, 2000);
 
     function renderSlots(mmt) {
       const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
@@ -454,13 +481,14 @@
       applyOnlineGate();
 
       const data = snap.val();
-      if (!data) return;
+      if (!data) {
+        renderUpdatedTime();
+        return;
+      }
       state = { ...state, ...data };
 
       const mmt = getMyanmarNow();
-      if (mmt) {
-        document.getElementById("updatedText").textContent = "Updated : " + formatMMT(mmt);
-      }
+      renderUpdatedTime();
       document.getElementById("checkIcon").style.background = data.publishedAt ? "var(--ok)" : "var(--accent)";
 
       if (data.telegramLink) {
@@ -468,19 +496,22 @@
         document.getElementById("tgInput").value = data.telegramLink;
       }
 
-      const serverNowMs = getOnlineServerNow()?.getTime() || 0;
-      if (data.publishedAt && (serverNowMs - data.publishedAt < 5 * 60 * 1000) && data.lastPublishedSlot) {
-        const frozenVal = data.results?.[data.lastPublishedSlot];
-        if (frozenVal) document.getElementById("live2d").textContent = frozenVal;
-      }
+      tickSetValueAnd2D();
       if (mmt) renderSlots(mmt);
     });
 
     onValue(ref(db, "sgp2d_history"), snap => {
       const data = snap.val();
       const list = document.getElementById("historyList");
-      if (!data) { list.textContent = "မှတ်တမ်း မရှိသေးပါ။"; return; }
+      if (!data) {
+        latestHistoryTime = "";
+        renderUpdatedTime();
+        list.textContent = "မှတ်တမ်း မရှိသေးပါ။";
+        return;
+      }
       const rows = Object.values(data).reverse();
+      latestHistoryTime = rows[0]?.time || "";
+      renderUpdatedTime();
       list.innerHTML = rows.map(r => `
         <div class="history-item">
           <div><strong>${r.slot}</strong><div style="font-size:12px;color:var(--muted);">${r.time}</div></div>
@@ -517,6 +548,7 @@
       await set(ref(db, `sgp2d/results/${slot}`), val);
       await set(ref(db, "sgp2d/publishedAt"), serverTimestamp());
       await set(ref(db, "sgp2d/lastPublishedSlot"), slot);
+      await set(ref(db, "sgp2d/lastUpdatedTime"), mmtStr);
       await push(ref(db, "sgp2d_history"), { slot, value: val, time: mmtStr });
 
       document.getElementById("adminMsg").textContent = `Saved ${slot} -> ${val}`;
