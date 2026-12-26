@@ -134,7 +134,6 @@
       margin-bottom: 12px;
     }
 
-    /* History Card Grid (English only, reference style) */
     .history-wrap {
       background: #0b0b0c;
       border-radius: 14px;
@@ -148,9 +147,7 @@
       letter-spacing: 0.4px;
       color: #ffffff;
     }
-    .history-date-group {
-      margin-bottom: 20px;
-    }
+    .history-date-group { margin-bottom: 20px; }
     .history-date-heading {
       text-align: center;
       font-size: 15px;
@@ -374,14 +371,50 @@
     let frozenKey = "";
     const recordedOnceKeys = new Set();
 
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function getMyanmarNow() {
+      try {
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        return new Date(utcMs + 6.5 * 3600000);
+      } catch (_) {
+        return new Date();
+      }
+    }
+
+    function formatMMTDate(d) {
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+
+    function formatMMTTime(d) {
+      return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    }
+
+    function formatMMT(d) {
+      return formatMMTDate(d) + " " + formatMMTTime(d);
+    }
+
+    function formatDisplayDate(isoDate) {
+      const parts = String(isoDate || "").split("-");
+      if (parts.length !== 3) return isoDate || "";
+      return parts[2] + "/" + parts[1] + "/" + parts[0];
+    }
+
     function loadLocalCache() {
       try {
         const s = JSON.parse(localStorage.getItem(LS_STATE_KEY) || "null");
-        if (s && typeof s === "object") state = { ...state, ...s };
+        if (s && typeof s === "object") {
+          state = Object.assign({}, state, s);
+        }
       } catch (_) {}
       try {
         const h = JSON.parse(localStorage.getItem(LS_HIST_KEY) || "null");
-        if (h && typeof h === "object") historyCache = h;
+        if (h && typeof h === "object") {
+          historyCache = h;
+        }
       } catch (_) {}
       applyTelegramUI();
     }
@@ -399,46 +432,14 @@
       if (inp && document.activeElement !== inp) inp.value = state.telegramLink;
     }
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        const page = document.getElementById("page-" + btn.dataset.tab);
-        if (page) page.classList.add("active");
-      });
-    });
-
-    function getMyanmarNow() {
-      const now = new Date();
-      const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-      return new Date(utc + 6.5 * 3600000);
-    }
-
-    function formatMMTDate(d) {
-      const pad = n => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-    }
-
-    function formatDisplayDate(isoDate) {
-      const parts = String(isoDate || "").split("-");
-      if (parts.length !== 3) return isoDate || "";
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-
-    function formatMMT(d) {
-      const pad = n => String(n).padStart(2, "0");
-      return `${formatMMTDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    }
-
     function random6DigitDecimal() {
-      const whole = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
-      const frac = String(Math.floor(Math.random() * 100)).padStart(2, "0");
-      return `${whole}.${frac}`;
+      const whole = pad2(Math.floor(Math.random() * 10000)).padStart(4, "0");
+      const frac = pad2(Math.floor(Math.random() * 100));
+      return whole + "." + frac;
     }
 
     function digitsOnly(str) {
-      return String(str).replace(/\D/g, "");
+      return String(str || "").replace(/\D/g, "");
     }
 
     function computeMiddle2D(setStr, valStr) {
@@ -462,7 +463,7 @@
       const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
       if (nowMins < slotObj.minutes) return null;
 
-      const val = state.results?.[slotObj.key];
+      const val = state.results ? state.results[slotObj.key] : null;
       if (!val) return null;
 
       return { slot: slotObj.key, value: val };
@@ -471,6 +472,7 @@
     function renderUpdatedBar(activeInfo) {
       const checkIcon = document.getElementById("checkIcon");
       const updatedText = document.getElementById("updatedText");
+      if (!checkIcon || !updatedText) return;
       if (activeInfo) {
         checkIcon.style.background = "var(--ok)";
         updatedText.textContent = "Updated : " + (state.lastUpdatedTime || "Live");
@@ -480,20 +482,25 @@
       }
     }
 
-    function syncLiveDisplay(mmt, forceRandom = false) {
+    function syncLiveDisplay(mmt, forceRandom) {
       const activeInfo = getActivePublishedInfo(mmt);
       renderUpdatedBar(activeInfo);
 
+      const setEl = document.getElementById("setVal");
+      const valEl = document.getElementById("valVal");
+      const liveEl = document.getElementById("live2d");
+      if (!setEl || !valEl || !liveEl) return;
+
       if (activeInfo) {
-        const key = `${state.resultsDate}_${activeInfo.slot}_${activeInfo.value}_${state.publishedAt}`;
+        const key = state.resultsDate + "_" + activeInfo.slot + "_" + activeInfo.value + "_" + state.publishedAt;
         if (frozenKey !== key) {
           frozenKey = key;
           frozenSetVal = random6DigitDecimal();
           frozenValVal = random6DigitDecimal();
         }
-        document.getElementById("setVal").textContent = frozenSetVal;
-        document.getElementById("valVal").textContent = frozenValVal;
-        document.getElementById("live2d").textContent = activeInfo.value;
+        setEl.textContent = frozenSetVal;
+        valEl.textContent = frozenValVal;
+        liveEl.textContent = activeInfo.value;
         return;
       }
 
@@ -501,34 +508,34 @@
       if (forceRandom) {
         const setStr = random6DigitDecimal();
         const valStr = random6DigitDecimal();
-        document.getElementById("setVal").textContent = setStr;
-        document.getElementById("valVal").textContent = valStr;
-        document.getElementById("live2d").textContent = computeMiddle2D(setStr, valStr);
+        setEl.textContent = setStr;
+        valEl.textContent = valStr;
+        liveEl.textContent = computeMiddle2D(setStr, valStr);
       }
     }
 
     function renderSlots(mmt) {
+      const grid = document.getElementById("slotsGrid");
+      if (!grid) return;
       const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
       const todayMMT = formatMMTDate(mmt);
       const isTodayResults = state.resultsDate === todayMMT;
-      const grid = document.getElementById("slotsGrid");
-      grid.innerHTML = "";
 
-      SLOTS.forEach(s => {
+      let html = "";
+      for (let i = 0; i < SLOTS.length; i++) {
+        const s = SLOTS[i];
         const isDue = nowMins >= s.minutes;
-        const val = isTodayResults ? state.results?.[s.key] : null;
-        const display = (isDue && val) ? val : "★";
-        const el = document.createElement("div");
-        el.className = "slot";
-        el.innerHTML = `<div class="slot-time">${s.label}</div><div class="slot-num">${display}</div>`;
-        grid.appendChild(el);
-      });
+        const val = isTodayResults && state.results ? state.results[s.key] : null;
+        const display = isDue && val ? val : "★";
+        html += '<div class="slot"><div class="slot-time">' + s.label + '</div><div class="slot-num">' + display + '</div></div>';
+      }
+      grid.innerHTML = html;
     }
 
     function getSuitIcon(slotKey, valueStr) {
       const slotIndex = SLOTS.findIndex(s => s.key === slotKey);
       const num = parseInt(String(valueStr || "0"), 10);
-      const idx = (slotIndex >= 0 ? slotIndex : 0) + (Number.isNaN(num) ? 0 : num);
+      const idx = (slotIndex >= 0 ? slotIndex : 0) + (isNaN(num) ? 0 : num);
       return idx % 2 === 0 ? "♠" : "♣";
     }
 
@@ -539,6 +546,7 @@
 
     function renderHistory(data) {
       const list = document.getElementById("historyList");
+      if (!list) return;
       if (!data || typeof data !== "object") {
         list.className = "history-empty";
         list.textContent = "No history yet.";
@@ -557,7 +565,7 @@
         const rawTime = String(r.time || "");
         const datePart = r.date || rawTime.split(" ")[0] || formatMMTDate(getMyanmarNow());
         const slotPart = String(r.slot);
-        const dedupeKey = `${datePart}_${slotPart}`;
+        const dedupeKey = datePart + "_" + slotPart;
         if (!byDateOnce.has(dedupeKey)) {
           byDateOnce.set(dedupeKey, {
             date: datePart,
@@ -579,23 +587,19 @@
 
       list.className = "";
       list.innerHTML = sortedDates.map(dateKey => {
-        const items = grouped.get(dateKey).sort((a, b) => {
-          return (slotOrder.get(a.slot) ?? 99) - (slotOrder.get(b.slot) ?? 99);
-        });
-        const cardsHtml = items.map(item => `
-          <div class="history-card">
-            <div class="history-num">${item.value}</div>
-            <div class="history-suit">${getSuitIcon(item.slot, item.value)}</div>
-            <div class="history-slot">${getCardSlotLabel(item.slot)}</div>
-          </div>
-        `).join("");
+        const items = grouped.get(dateKey).sort((a, b) => (slotOrder.get(a.slot) ?? 99) - (slotOrder.get(b.slot) ?? 99));
+        const cardsHtml = items.map(item =>
+          '<div class="history-card">' +
+            '<div class="history-num">' + item.value + '</div>' +
+            '<div class="history-suit">' + getSuitIcon(item.slot, item.value) + '</div>' +
+            '<div class="history-slot">' + getCardSlotLabel(item.slot) + '</div>' +
+          '</div>'
+        ).join("");
 
-        return `
-          <div class="history-date-group">
-            <div class="history-date-heading">${formatDisplayDate(dateKey)}</div>
-            <div class="history-grid">${cardsHtml}</div>
-          </div>
-        `;
+        return '<div class="history-date-group">' +
+          '<div class="history-date-heading">' + formatDisplayDate(dateKey) + '</div>' +
+          '<div class="history-grid">' + cardsHtml + '</div>' +
+        '</div>';
       }).join("");
     }
 
@@ -606,7 +610,7 @@
       saveLocalCache();
       renderHistory(historyCache);
       try {
-        await fetch(`${DB_URL}/sgp2d_history/${encodeURIComponent(onceKey)}.json`, {
+        await fetch(DB_URL + "/sgp2d_history/" + encodeURIComponent(onceKey) + ".json", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
@@ -614,4 +618,8 @@
       } catch (_) {}
     }
 
-    async functio
+    async function recordDueSlotOnce(mmt) {
+      if (!mmt || !state.resultsDate || !state.results) return;
+      const todayMMT = formatMMTDate(mmt);
+      if (state.resultsDate !== todayMMT) return;
+
