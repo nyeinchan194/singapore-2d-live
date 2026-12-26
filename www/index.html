@@ -288,7 +288,7 @@
     <section id="page-history" class="page">
       <div class="card">
         <h3 style="margin:0 0 12px; text-align:center;">History</h3>
-        <div id="historyList" style="text-align:center; color:var(--muted);">No history yet.</div>
+        <div id="historyList">မှတ်တမ်း မရှိသေးပါ။</div>
       </div>
     </section>
 
@@ -604,7 +604,7 @@
       const dates = Object.keys(dayMap).sort((a, b) => b.localeCompare(a));
 
       if (!dates.length) {
-        list.textContent = "No history yet.";
+        list.textContent = "မှတ်တမ်း မရှိသေးပါ။";
         return;
       }
 
@@ -633,4 +633,4 @@
 
     document.getElementById("verifyPinBtn").addEventListener("click", () => {
       if (!isOnlineReady()) return;
-      
+      const pin = document.getElementById("pi
