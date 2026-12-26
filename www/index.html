@@ -245,25 +245,9 @@
       font-size: 12px; gap: 3px; cursor: pointer;
     }
     .nav-btn.active { color: #fff; font-weight: 700; }
-
-    #onlineGate {
-      position: fixed;
-      inset: 0;
-      background: #141416;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
   </style>
 </head>
 <body>
-  <div id="onlineGate">Connecting</div>
-
   <div class="topbar">
     <div class="brand">
       <div class="badge">SGP$</div>
@@ -386,17 +370,7 @@
     let frozenSetVal = "2543.41";
     let frozenValVal = "3645.41";
     let frozenKey = "";
-    let gateHidden = false;
     const recordedOnceKeys = new Set();
-
-    function hideGate() {
-      if (gateHidden) return;
-      gateHidden = true;
-      const g = document.getElementById("onlineGate");
-      if (g) g.style.display = "none";
-    }
-
-    setTimeout(hideGate, 1500);
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -624,4 +598,23 @@
           date: todayMMT,
           slot: s.key,
           value: String(val).padStart(2, "0").slice(-2),
-          tim
+          time: formatMMT(mmt)
+        };
+        try {
+          await fetch(`${DB_URL}/sgp2d_history/${encodeURIComponent(onceKey)}.json`, {
+            method: "PUT",
+            body: JSON.stringify(recordPayload)
+          });
+        } catch (_) {}
+      }
+    }
+
+    async function pollFirebase() {
+      try {
+        const [r1, r2] = await Promise.all([
+          fetch(`${DB_URL}/sgp2d.json`, { cache: "no-store" }),
+          fetch(`${DB_URL}/sgp2d_history.json`, { cache: "no-store" })
+        ]);
+        if (r1.ok) {
+          const data = await r1.json();
+          if (d
