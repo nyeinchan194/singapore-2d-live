@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SGP $</title>
+  <style>
+    :root {
+      --bg: #2c2c2e;
+      --card: #1c1c1e;
+      --white-card: #ffffff;
+      --text: #ffffff;
+      --muted: #b0b3b8;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --border: #3a3a3c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: #1f1f21;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .badge {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #111; border: 1px solid #666;
+      display: grid; place-items: center; font-size: 11px; font-weight: 800;
+    }
+    .container { padding: 14px; max-width: 520px; margin: 0 auto; }
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .live-row {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .sv-box {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .sv-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .sv-val { font-size: 16px; font-weight: 700; margin-top: 6px; color: #facc15; font-variant-numeric: tabular-nums; }
+    .main-2d {
+      text-align: center;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .updated-bar {
+      margin: 14px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--card);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      width: fit-content;
+      border: 1px solid var(--border);
+    }
+    .check-circle {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: inline-grid; place-items: center; font-size: 12px; font-weight: 700;
+    }
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .slot {
+      background: var(--white-card);
+      color: #111;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,.25);
+    }
+    .slot-time {
+      background: #3a3a3c;
+      color: #fff;
+      font-size: 12px;
+      text-align: center;
+      padding: 6px 4px;
+      font-weight: 600;
+    }
+    .slot-num {
+      height: 74px;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      font-weight: 800;
+      font-style: italic;
+      font-variant-numeric: tabular-nums;
+    }
+    .closed-banner {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 600;
+      color: #fca5a5;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .history-wrap {
+      background: #0b0b0c;
+      border-radius: 14px;
+      padding: 14px 12px 20px;
+      border: 1px solid #262629;
+    }
+    .history-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+    .history-date-group { margin-bottom: 20px; }
+    .history-date-heading {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f3f4f6;
+      margin-bottom: 10px;
+      letter-spacing: 0.6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .history-card {
+      background: #232326;
+      border: 1px solid #323236;
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 106px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .history-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-suit {
+      text-align: center;
+      font-size: 28px;
+      line-height: 1;
+      color: #ffffff;
+      margin: 4px 0;
+    }
+    .history-slot {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e5e7eb;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 8px;
+      font-size: 14px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #2c2c2e;
+      color: #fff;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+    .msg-warn { color: #fbbf24; font-weight: 600; line-height: 1.5; }
+    .msg-ok { color: var(--ok); font-weight: 600; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: #141416;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 12px; gap: 3px; cursor: pointer;
+    }
+    .nav-btn.active { color: #fff; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <div class="badge">SGP$</div>
+      <span>SGP $</span>
+    </div>
+    <div id="mmtClock" style="font-size:12px; color:#cbd5e1;">MMT --:--:--</div>
+  </div>
+
+  <div class="container">
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+      <div class="live-row">
+        <div class="sv-box">
+          <div class="sv-label">SET</div>
+          <div class="sv-val" id="setVal">2543.41</div>
+        </div>
+        <div class="main-2d" id="live2d">14</div>
+        <div class="sv-box">
+          <div class="sv-label">VALUE</div>
+          <div class="sv-val" id="valVal">3645.41</div>
+        </div>
+      </div>
+
+      <div class="updated-bar">
+        <span class="check-circle" id="checkIcon">✓</span>
+        <span id="updatedText">Updated : Live</span>
+      </div>
+
+      <div class="grid-6" id="slotsGrid"></div>
+
+      <div class="closed-banner" id="closedBanner">
+        " We are closed every SUNDAY "
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="page-history" class="page">
+      <div class="history-wrap">
+        <h3 class="history-title">History</h3>
+        <div id="historyList" class="history-empty">No history yet.</div>
+      </div>
+    </section>
+
+    <!-- SUPPORT -->
+    <section id="page-support" class="page">
+      <div class="card" style="text-align:center;">
+        <h3 style="margin-top:0;">Admin Support</h3>
+        <p style="color:var(--muted);">Telegram Support</p>
+        <a id="telegramBtn" class="btn" style="display:inline-block; text-decoration:none;" href="https://t.me/your_admin" target="_blank" rel="noopener">
+          Open Telegram
+        </a>
+      </div>
+    </section>
+
+    <!-- SETTING -->
+    <section id="page-setting" class="page">
+      <div class="card">
+        <h3 style="margin-top:0;">Admin PIN</h3>
+        <label>PIN</label>
+        <input type="password" id="pinInput" placeholder="Enter Admin PIN" />
+        <button class="btn" id="verifyPinBtn" type="button" onclick="verifyPin()">Unlock Admin</button>
+        <p id="pinStatus" style="margin-top:10px;"></p>
+      </div>
+
+      <div class="card" id="adminPanel" style="display:none;">
+        <h3 style="margin-top:0;">Admin Control (MMT)</h3>
+        <label>Slot</label>
+        <select id="slotSelect">
+          <option value="11:00">11:00 AM</option>
+          <option value="13:00">01:00 PM</option>
+          <option value="15:00">03:00 PM</option>
+          <option value="17:00">05:00 PM</option>
+          <option value="19:00">07:00 PM</option>
+          <option value="21:00">09:00 PM</option>
+        </select>
+        <label>2D (00 - 99)</label>
+        <input type="text" id="resultInput" maxlength="2" placeholder="e.g. 05" />
+        <button class="btn" id="saveResultBtn" type="button" onclick="saveResult()">Save Result</button>
+
+        <hr style="border-color:#2c2c2e; margin:16px 0;" />
+        <label>Telegram Link</label>
+        <input type="text" id="tgInput" placeholder="https://t.me/username" />
+        <button class="btn" id="saveTgBtn" type="button" onclick="saveTg()">Save Telegram Link</button>
+        <p id="adminMsg" class="msg-ok" style="margin-top:10px;"></p>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home" type="button" onclick="switchTab('home')"><span>Home</span></button>
+    <button class="nav-btn" data-tab="history" type="button" onclick="switchTab('history')"><span>History</span></button>
+    <button class="nav-btn" data-tab="support" type="button" onclick="switchTab('support')"><span>Support</span></button>
+    <button class="nav-btn" data-tab="setting" type="button" onclick="switchTab('setting')"><span>Setting</span></button>
+  </nav>
+
+  <script>
+    var ADMIN_PIN = "20261500";
+    var DB_URL = "https://sgp-apk-2026-default-rtdb.asia-southeast1.firebasedatabase.app";
+    var LS_STATE_KEY = "sgp2d_state_v1";
+    var LS_HIST_KEY = "sgp2d_history_v1";
+
+    var SLOTS = [
+      { key: "11:00", label: "11:00 AM", cardTime: "11:00", minutes: 11 * 60 },
+      { key: "13:00", label: "01:00 PM", cardTime: "1:00", minutes: 13 * 60 },
+      { key: "15:00", label: "03:00 PM", cardTime: "3:00", minutes: 15 * 60 },
+      { key: "17:00", label: "05:00 PM", cardTime: "5:00", minutes: 17 * 60 },
+      { key: "19:00", label: "07:00 PM", cardTime: "7:00", minutes: 19 * 60 },
+      { key: "21:00", label: "09:00 PM", cardTime: "9:00", minutes: 21 * 60 }
+    ];
+
+    var state = {
+      adminPin: ADMIN_PIN,
+      telegramLink: "https://t.me/your_admin",
+      results: {},
+      resultsDate: "",
+      publishedAt: 0,
+      lastPublishedSlot: "",
+      lastUpdatedTime: ""
+    };
+
+    var historyCache = {};
+    var frozenSetVal = "2543.41";
+    var frozenValVal = "3645.41";
+    var frozenKey = "";
+    var recordedOnceKeys = {};
+
+    function pad2(n) {
+      return n < 10 ? "0" + n : String(n);
+    }
+
+    function pad4(n) {
+      var s = String(n);
+      while (s.length < 4) s = "0" + s;
+      return s;
+    }
+
+    function pad2Str(v) {
+      var s = String(v || "0");
+      if (s.length === 1) return "0" + s;
+      return s.slice(-2);
+    }
+
+    function switchTab(tab) {
+      var btns = document.querySelectorAll(".nav-btn");
+      var pages = document.querySelectorAll(".page");
+      var i;
+      for (i = 0; i < btns.length; i++) {
+        if (btns[i].getAttribute("data-tab") === tab) btns[i].className = "nav-btn active";
+        else btns[i].className = "nav-btn";
+      }
+      for (i = 0; i < pages.length; i++) {
+        if (pages[i].id === "page-" + tab) pages[i].className = "page active";
+        else pages[i].className = "page";
+      }
+    }
+
+    function getMyanmarNow() {
+      try {
+        var now = new Date();
+        var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        return new Date(utcMs + 6.5 * 3600000);
+      } catch (e) {
+        return new Date();
+      }
+    }
+
+    function formatMMTDate(d) {
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+    }
+
+    function formatMMTTime(d) {
+      return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+    }
+
+    function formatMMT(d) {
+      return formatMMTDate(d) + " " + formatMMTTime(d);
+    }
+
+    function formatDisplayDate(isoDate) {
+      var parts = String(isoDate || "").split("-");
+      if (parts.length !== 3) return isoDate || "";
+      return parts[2] + "/" + parts[1] + "/" + parts[0];
+    }
+
+    function loadLocalCache() {
+      try {
+        var s = JSON.parse(localStorage.getItem(LS_STATE_KEY) || "null");
+        if (s && typeof s === "object") {
+          for (var k in s) state[k] = s[k];
+        }
+      } catch (e) {}
+      try {
+        var h = JSON.parse(localStorage.getItem(LS_HIST_KEY) || "null");
+        if (h && typeof h === "object") historyCache = h;
+      } catch (e) {}
+      applyTelegramUI();
+    }
+
+    function saveLocalCache() {
+      try { localStorage.setItem(LS_STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(LS_HIST_KEY, JSON.stringify(historyCache)); } catch (e) {}
+    }
+
+    function applyTelegramUI() {
+      if (!state.telegramLink) return;
+      var btn = document.getElementById("telegramBtn");
+      var inp = document.getElementById("tgInput");
+      if (btn) btn.href = state.telegramLink;
+      if (inp && document.activeElement !== inp) inp.value = state.telegramLink;
+    }
+
+    function random6DigitDecimal() {
+      var whole = pad4(Math.floor(Math.random() * 10000));
+      var frac = pad2(Math.floor(Math.random() * 100));
+      return whole + "." + frac;
+    }
+
+    function digitsOnly(str) {
+      return String(str || "").replace(/\D/g, "");
+    }
+
+    function computeMiddle2D(setStr, valStr) {
+      var sDigits = digitsOnly(setStr);
+      var vDigits = digitsOnly(valStr);
+      var setLast = sDigits.length ? sDigits.charAt(sDigits.length - 1) : "0";
+      var valBeforeLast = vDigits.length >= 2 ? vDigits.charAt(vDigits.length - 2) : "0";
+      return setLast + valBeforeLast;
+    }
+
+    function findSlot(key) {
+      for (var i = 0; i < SLOTS.length; i++) {
+        if (SLOTS[i].key === key) return SLOTS[i];
+      }
+      return null;
+    }
+
+    function getActivePublishedInfo(mmt) {
+      if (!mmt || !state.publishedAt || !state.lastPublishedSlot) return null;
+      if (new Date().getTime() - state.publishedAt >= 5 * 60 * 1000) return null;
+
+      var todayMMT = formatMMTDate(mmt);
+      if (state.resultsDate && state.resultsDate !== todayMMT) return null;
+
+      var slotObj = findSlot(state.lastPublishedSlot);
+      if (!slotObj) return null;
+
+      var nowMins = mmt.getHours() * 60 + mmt.getMinutes();
+      if (nowMins < slotObj.minutes) return null;
+
+      var val = state.results ? state.results[slotObj.key] : null;
+      if (!val) return null;
+
+      return { slot: slotObj.key, value: val };
+    }
+
+    function renderUpdatedBar(activeInfo) {
+      var checkIcon = document.getElementById("checkIcon");
+      var updatedText = document.getElementById("updatedText");
+      if (!checkIcon || !updatedText) return;
+      if (activeInfo) {
+        checkIcon.style.background = "#22c55e";
+        updatedText.textContent = "Updated : " + (state.lastUpdatedTime || "Live");
+      } else {
+        checkIcon.style.background = "#3b82f6";
+        updatedText.textContent = "Updated : Live";
+      }
+    }
+
+    function syncLiveDisplay(mmt, forceRandom) {
+      var activeInfo = getActivePublishedInfo(mmt);
+      renderUpdatedBar(activeInfo);
+
+      var setEl = document.getElementById("setVal");
+      var valEl = document.getElementById("valVal");
+      var liveEl = document.getElementById("live2d");
+      if (!setEl || !valEl || !liveEl) return;
+
+      if (activeInfo) {
+        var key = state.resultsDate + "_" + activeInfo.slot + "_" + activeInfo.value + "_" + state.publishedAt;
+        if (frozenKey !== key) {
+          frozenKey = key;
+          frozenSetVal = random6DigitDecimal();
+          frozenValVal = random6DigitDecimal();
+        }
+        setEl.textContent = frozenSetVal;
+        valEl.textContent = frozenValVal;
+        liveEl.textContent = activeInfo.value;
+        return;
+      }
+
+      frozenKey = "";
+      if (forceRandom) {
+        var setStr = random6DigitDecimal();
+        var valStr = random6DigitDecimal();
+        setEl.textContent = setStr;
+        valEl.textContent = valStr;
+        liveEl.textContent = computeMiddle2D(setStr, valStr);
+      }
+    }
+
+    function renderSlots(mmt) {
+      var grid = document.getElementById("slotsGrid");
+      if (!grid) return;
+      var nowMins = mmt.getHours() * 60 + mmt.getMinutes();
+      var todayMMT = formatMMTDate(mmt);
+      var isTodayResults = state.resultsDate === todayMMT;
+
+      var html = "";
+      for (var i = 0; i < SLOTS.length; i++) {
+        var s = SLOTS[i];
+        var isDue = nowMins >= s.minutes;
+        var val = isTodayResults && state.results ? state.results[s.key] : null;
+        var display = isDue && val ? val : "★";
+        html += '<div class="slot"><div class="slot-time">' + s.label + '</div><div class="slot-num">' + display + '</div></div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function getSuitIcon(slotKey, valueStr) {
+      var idx = 0;
+      for (var i = 0; i < SLOTS.length; i++) {
+        if (SLOTS[i].key === slotKey) { idx = i; break; }
+      }
+      var num = parseInt(String(valueStr || "0"), 10);
+      if (isNaN(num)) num = 0;
+      return (idx + num) % 2 === 0 ? "♠" : "♣";
+    }
+
+    function getCardSlotLabel(slotKey) {
+      var found = findSlot(slotKey);
+      return found ? found.cardTime : slotKey;
+    }
+
+    function renderHistory(data) {
+      var list = document.getElementById("historyList");
+      if (!list) return;
+      if (!data || typeof data !== "object") {
+        list.className = "history-empty";
+        list.textContent = "No history yet.";
+        return;
+      }
+
+      var byDateOnce = {};
+      var hasAny = false;
+      for (var k in data) {
+        var r = data[k];
+        if (!r || !r.slot || !r.value) continue;
+        var rawTime = String(r.time || "");
+        var datePart = r.date || rawTime.split(" ")[0] || formatMMTDate(getMyanmarNow());
+        var slotPart = String(r.slot);
+        var dedupeKey = datePart + "_" + slotPart;
+        if (!byDateOnce[dedupeKey]) {
+          byDateOnce[dedupeKey] = {
+            date: datePart,
+            slot: slotPart,
+            value: pad2Str(r.value),
+            time: rawTime
+          };
+          hasAny = true;
+        }
+      }
+
+      if (!hasAny) {
+        list.className = "history-empty";
+        list.textContent = "No history yet.";
+        return;
+      }
+
+      var grouped = {};
+      var dates = [];
+      for (var dk in byDateOnce) {
+        var item = byDateOnce[dk];
+        if (!grouped[item.date]) {
+          grouped[item.date] = [];
+          dates.push(item.date);
+        }
+        grouped[item.date].push(item);
+      }
+
+      dates.sort(function(a, b) { return a < b ? 1 : (a > b ? -1 : 0); });
+
+      var slotOrder = {};
+      for (var i = 0; i < SLOTS.length; i++) slotOrder[SLOTS[i].key] = i;
+
+      var out = "";
+      for (var d = 0; d < dates.length; d++) {
+        var dateKey = dates[d];
+        var items = grouped[dateKey].slice();
+        items.sort(function(a, b) {
+          var oa = slotOrder[a.slot] !== undefined ? slotOrder[a.slot] : 99;
+          var ob = slotOrder[b.slot] !== undefined ? slotOrder[b.slot] : 99;
+          return oa - ob;
+        });
+
+        var cardsHtml = "";
+        for (var c = 0; c < items.length; c++) {
+
