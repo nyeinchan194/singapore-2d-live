@@ -133,14 +133,77 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #2c2c2e;
+
+    /* History Card Grid (English only, reference style) */
+    .history-wrap {
+      background: #0b0b0c;
+      border-radius: 14px;
+      padding: 14px 12px 20px;
+      border: 1px solid #262629;
     }
-    .history-item:last-child { border-bottom: none; }
+    .history-title {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+    }
+    .history-date-group {
+      margin-bottom: 20px;
+    }
+    .history-date-heading {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      color: #f3f4f6;
+      margin-bottom: 10px;
+      letter-spacing: 0.6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .history-card {
+      background: #232326;
+      border: 1px solid #323236;
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 106px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    .history-num {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-suit {
+      text-align: center;
+      font-size: 28px;
+      line-height: 1;
+      color: #ffffff;
+      margin: 4px 0;
+    }
+    .history-slot {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e5e7eb;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 8px;
+      font-size: 14px;
+    }
+
     .btn {
       width: 100%;
       padding: 12px;
@@ -238,9 +301,9 @@
 
     <!-- HISTORY -->
     <section id="page-history" class="page">
-      <div class="card">
-        <h3 style="margin:0 0 10px;">History (ပေါက်သီးမှတ်တမ်း)</h3>
-        <div id="historyList">မှတ်တမ်း မရှိသေးပါ။</div>
+      <div class="history-wrap">
+        <h3 class="history-title">History</h3>
+        <div id="historyList" class="history-empty">No history yet.</div>
       </div>
     </section>
 
@@ -301,12 +364,12 @@
     const DB_URL = "https://sgp-apk-2026-default-rtdb.asia-southeast1.firebasedatabase.app";
 
     const SLOTS = [
-      { key: "11:00", label: "11:00 AM", minutes: 11 * 60 },
-      { key: "13:00", label: "01:00 PM", minutes: 13 * 60 },
-      { key: "15:00", label: "03:00 PM", minutes: 15 * 60 },
-      { key: "17:00", label: "05:00 PM", minutes: 17 * 60 },
-      { key: "19:00", label: "07:00 PM", minutes: 19 * 60 },
-      { key: "21:00", label: "09:00 PM", minutes: 21 * 60 }
+      { key: "11:00", label: "11:00 AM", cardTime: "11:00", minutes: 11 * 60 },
+      { key: "13:00", label: "01:00 PM", cardTime: "1:00", minutes: 13 * 60 },
+      { key: "15:00", label: "03:00 PM", cardTime: "3:00", minutes: 15 * 60 },
+      { key: "17:00", label: "05:00 PM", cardTime: "5:00", minutes: 17 * 60 },
+      { key: "19:00", label: "07:00 PM", cardTime: "7:00", minutes: 19 * 60 },
+      { key: "21:00", label: "09:00 PM", cardTime: "9:00", minutes: 21 * 60 }
     ];
 
     let state = {
@@ -319,10 +382,12 @@
       lastUpdatedTime: ""
     };
 
+    let historyCache = null;
     let frozenSetVal = "2543.41";
     let frozenValVal = "3645.41";
     let frozenKey = "";
     let gateHidden = false;
+    const recordedOnceKeys = new Set();
 
     function hideGate() {
       if (gateHidden) return;
@@ -351,6 +416,12 @@
     function formatMMTDate(d) {
       const pad = n => String(n).padStart(2, "0");
       return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    function formatDisplayDate(isoDate) {
+      const parts = String(isoDate || "").split("-");
+      if (parts.length !== 3) return isoDate || "";
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
     function formatMMT(d) {
@@ -452,116 +523,105 @@
       });
     }
 
+    function getSuitIcon(slotKey, valueStr) {
+      const slotIndex = SLOTS.findIndex(s => s.key === slotKey);
+      const num = parseInt(String(valueStr || "0"), 10);
+      const idx = (slotIndex >= 0 ? slotIndex : 0) + (Number.isNaN(num) ? 0 : num);
+      return idx % 2 === 0 ? "♠" : "♣";
+    }
+
+    function getCardSlotLabel(slotKey) {
+      const found = SLOTS.find(s => s.key === slotKey);
+      return found ? found.cardTime : slotKey;
+    }
+
     function renderHistory(data) {
+      historyCache = data;
       const list = document.getElementById("historyList");
-      if (!data) { list.textContent = "မှတ်တမ်း မရှိသေးပါ။"; return; }
-      const rows = Object.values(data).reverse();
-      list.innerHTML = rows.map(r => `
-        <div class="history-item">
-          <div><strong>${r.slot}</strong><div style="font-size:12px;color:var(--muted);">${r.time}</div></div>
-          <div style="font-size:22px;font-weight:800;color:#facc15;">${r.value}</div>
-        </div>
-      `).join("");
+      if (!data) {
+        list.className = "history-empty";
+        list.textContent = "No history yet.";
+        return;
+      }
+
+      const entries = Object.values(data).filter(r => r && r.slot && r.value);
+      if (!entries.length) {
+        list.className = "history-empty";
+        list.textContent = "No history yet.";
+        return;
+      }
+
+      const byDateOnce = new Map();
+      entries.forEach(r => {
+        const rawTime = String(r.time || "");
+        const datePart = r.date || rawTime.split(" ")[0] || formatMMTDate(getMyanmarNow());
+        const slotPart = String(r.slot);
+        const dedupeKey = `${datePart}_${slotPart}`;
+        if (!byDateOnce.has(dedupeKey)) {
+          byDateOnce.set(dedupeKey, {
+            date: datePart,
+            slot: slotPart,
+            value: String(r.value).padStart(2, "0").slice(-2),
+            time: rawTime
+          });
+        }
+      });
+
+      const grouped = new Map();
+      Array.from(byDateOnce.values()).forEach(item => {
+        if (!grouped.has(item.date)) grouped.set(item.date, []);
+        grouped.get(item.date).push(item);
+      });
+
+      const sortedDates = Array.from(grouped.keys()).sort((a, b) => b.localeCompare(a));
+      const slotOrder = new Map(SLOTS.map((s, i) => [s.key, i]));
+
+      list.className = "";
+      list.innerHTML = sortedDates.map(dateKey => {
+        const items = grouped.get(dateKey).sort((a, b) => {
+          return (slotOrder.get(a.slot) ?? 99) - (slotOrder.get(b.slot) ?? 99);
+        });
+        const cardsHtml = items.map(item => `
+          <div class="history-card">
+            <div class="history-num">${item.value}</div>
+            <div class="history-suit">${getSuitIcon(item.slot, item.value)}</div>
+            <div class="history-slot">${getCardSlotLabel(item.slot)}</div>
+          </div>
+        `).join("");
+
+        return `
+          <div class="history-date-group">
+            <div class="history-date-heading">${formatDisplayDate(dateKey)}</div>
+            <div class="history-grid">${cardsHtml}</div>
+          </div>
+        `;
+      }).join("");
     }
 
-    async function pollFirebase() {
-      try {
-        const [r1, r2] = await Promise.all([
-          fetch(`${DB_URL}/sgp2d.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/sgp2d_history.json`, { cache: "no-store" })
-        ]);
-        if (r1.ok) {
-          const data = await r1.json();
-          if (data) {
-            state = { ...state, ...data };
-            if (data.telegramLink) {
-              document.getElementById("telegramBtn").href = data.telegramLink;
-              document.getElementById("tgInput").value = data.telegramLink;
-            }
-          }
-        }
-        if (r2.ok) {
-          renderHistory(await r2.json());
-        }
-        hideGate();
-      } catch (_) {}
-    }
-
-    setInterval(() => {
-      const mmt = getMyanmarNow();
-      document.getElementById("mmtClock").textContent = "MMT " + formatMMT(mmt).split(" ")[1];
-      syncLiveDisplay(mmt, false);
-      renderSlots(mmt);
-    }, 1000);
-
-    setInterval(() => {
-      const mmt = getMyanmarNow();
-      if (!getActivePublishedInfo(mmt)) {
-        syncLiveDisplay(mmt, true);
-      }
-    }, 3000);
-
-    setInterval(pollFirebase, 5000);
-
-    document.getElementById("verifyPinBtn").addEventListener("click", () => {
-      const pin = document.getElementById("pinInput").value.trim();
-      const status = document.getElementById("pinStatus");
-      const validPin = String(state.adminPin || ADMIN_PIN);
-      if (pin === validPin) {
-        status.className = "msg-ok";
-        status.textContent = "PIN မှန်ပါသည်။ Admin Panel ပွင့်ပါပြီ။";
-        document.getElementById("adminPanel").style.display = "block";
-      } else {
-        status.className = "msg-warn";
-        status.textContent = "ဗဟိုထိန်းချုပ်မှုကင်းသော စတော့ အားအခြေခံထားသည်";
-        document.getElementById("adminPanel").style.display = "none";
-      }
-    });
-
-    document.getElementById("saveResultBtn").addEventListener("click", async () => {
-      const slot = document.getElementById("slotSelect").value;
-      const val = document.getElementById("resultInput").value.trim().padStart(2, "0").slice(-2);
-      if (!/^\d{2}$/.test(val)) return;
-
-      const mmt = getMyanmarNow();
+    async function recordDueSlotOnce(mmt) {
+      if (!mmt || !state.resultsDate || !state.results) return;
       const todayMMT = formatMMTDate(mmt);
-      const mmtStr = formatMMT(mmt);
-      const nextResults = state.resultsDate !== todayMMT ? { [slot]: val } : { ...(state.results || {}), [slot]: val };
+      if (state.resultsDate !== todayMMT) return;
 
-      await fetch(`${DB_URL}/sgp2d.json`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          results: nextResults,
-          resultsDate: todayMMT,
-          publishedAt: Date.now(),
-          lastPublishedSlot: slot,
-          lastUpdatedTime: `${mmtStr} (${slot})`
-        })
-      });
-      await fetch(`${DB_URL}/sgp2d_history.json`, {
-        method: "POST",
-        body: JSON.stringify({ slot, value: val, time: mmtStr })
-      });
-      await pollFirebase();
-      document.getElementById("adminMsg").textContent = `Saved ${slot} -> ${val}`;
-    });
+      const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
+      const existingKeys = new Set();
+      if (historyCache && typeof historyCache === "object") {
+        Object.values(historyCache).forEach(r => {
+          if (!r || !r.slot) return;
+          const d = r.date || String(r.time || "").split(" ")[0] || "";
+          if (d) existingKeys.add(`${d}_${r.slot}`);
+        });
+      }
 
-    document.getElementById("saveTgBtn").addEventListener("click", async () => {
-      const tg = document.getElementById("tgInput").value.trim();
-      if (!tg.startsWith("http")) return;
-      await fetch(`${DB_URL}/sgp2d/telegramLink.json`, {
-        method: "PUT",
-        body: JSON.stringify(tg)
-      });
-      await pollFirebase();
-      document.getElementById("adminMsg").textContent = "Telegram link updated.";
-    });
+      for (const s of SLOTS) {
+        const val = state.results?.[s.key];
+        if (!val || nowMins < s.minutes) continue;
+        const onceKey = `${todayMMT}_${s.key}`;
+        if (recordedOnceKeys.has(onceKey) || existingKeys.has(onceKey)) continue;
 
-    const initMMT = getMyanmarNow();
-    syncLiveDisplay(initMMT, true);
-    renderSlots(initMMT);
-    pollFirebase();
-  </script>
-</body>
-</html>
-
+        recordedOnceKeys.add(onceKey);
+        const recordPayload = {
+          date: todayMMT,
+          slot: s.key,
+          value: String(val).padStart(2, "0").slice(-2),
+          tim
