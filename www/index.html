@@ -339,6 +339,9 @@
     let serverOffsetMs = null;
     let dbConnected = false;
     let dbSynced = false;
+    let frozenSetVal = "2543.41";
+    let frozenValVal = "3645.41";
+    let frozenKey = "";
 
     function isOnlineReady() {
       return navigator.onLine && dbConnected && dbSynced && typeof serverOffsetMs === "number";
@@ -406,16 +409,30 @@
       return setLast + valBeforeLast;
     }
 
-    function isPublishedWithin5Min() {
+    function getActivePublishedInfo(mmt) {
+      if (!mmt || !state.publishedAt || !state.lastPublishedSlot) return null;
       const serverNowMs = getOnlineServerNow()?.getTime() || 0;
-      return Boolean(state.publishedAt && (serverNowMs - state.publishedAt < 5 * 60 * 1000));
+      if (serverNowMs - state.publishedAt >= 5 * 60 * 1000) return null;
+
+      const todayMMT = formatMMTDate(mmt);
+      if (state.resultsDate && state.resultsDate !== todayMMT) return null;
+
+      const slotObj = SLOTS.find(s => s.key === state.lastPublishedSlot);
+      if (!slotObj) return null;
+
+      const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
+      if (nowMins < slotObj.minutes) return null;
+
+      const val = state.results?.[slotObj.key];
+      if (!val) return null;
+
+      return { slot: slotObj.key, value: val };
     }
 
-    function renderUpdatedBar() {
-      const active = isPublishedWithin5Min();
+    function renderUpdatedBar(activeInfo) {
       const checkIcon = document.getElementById("checkIcon");
       const updatedText = document.getElementById("updatedText");
-      if (active) {
+      if (activeInfo) {
         checkIcon.style.background = "var(--ok)";
         updatedText.textContent = "Updated : " + (state.lastUpdatedTime || "Live");
       } else {
@@ -424,20 +441,31 @@
       }
     }
 
-    function tickSetValueAnd2D() {
-      const setStr = random6DigitDecimal();
-      const valStr = random6DigitDecimal();
-      document.getElementById("setVal").textContent = setStr;
-      document.getElementById("valVal").textContent = valStr;
+    function syncLiveDisplay(mmt, forceRandom = false) {
+      const activeInfo = getActivePublishedInfo(mmt);
+      renderUpdatedBar(activeInfo);
 
-      if (isPublishedWithin5Min() && state.lastPublishedSlot) {
-        const frozenVal = state.results?.[state.lastPublishedSlot];
-        if (frozenVal) {
-          document.getElementById("live2d").textContent = frozenVal;
-          return;
+      if (activeInfo) {
+        const key = `${state.resultsDate}_${activeInfo.slot}_${activeInfo.value}_${state.publishedAt}`;
+        if (frozenKey !== key) {
+          frozenKey = key;
+          frozenSetVal = random6DigitDecimal();
+          frozenValVal = random6DigitDecimal();
         }
+        document.getElementById("setVal").textContent = frozenSetVal;
+        document.getElementById("valVal").textContent = frozenValVal;
+        document.getElementById("live2d").textContent = activeInfo.value;
+        return;
       }
-      document.getElementById("live2d").textContent = computeMiddle2D(setStr, valStr);
+
+      frozenKey = "";
+      if (forceRandom || document.getElementById("live2d").textContent === "★") {
+        const setStr = random6DigitDecimal();
+        const valStr = random6DigitDecimal();
+        document.getElementById("setVal").textContent = setStr;
+        document.getElementById("valVal").textContent = valStr;
+        document.getElementById("live2d").textContent = computeMiddle2D(setStr, valStr);
+      }
     }
 
     setInterval(() => {
@@ -450,13 +478,17 @@
 
       document.getElementById("mmtClock").textContent = "MMT " + formatMMT(mmt).split(" ")[1];
       document.getElementById("closedBanner").style.display = "block";
-      renderUpdatedBar();
+      syncLiveDisplay(mmt, false);
       renderSlots(mmt);
     }, 1000);
 
     setInterval(() => {
       if (!isOnlineReady()) return;
-      tickSetValueAnd2D();
+      const mmt = getMyanmarNow();
+      if (!mmt) return;
+      if (!getActivePublishedInfo(mmt)) {
+        syncLiveDisplay(mmt, true);
+      }
     }, 3000);
 
     function renderSlots(mmt) {
@@ -502,21 +534,21 @@
 
       const data = snap.val();
       if (!data) {
-        renderUpdatedBar();
+        renderUpdatedBar(null);
         return;
       }
       state = { ...state, ...data };
 
       const mmt = getMyanmarNow();
-      renderUpdatedBar();
-
       if (data.telegramLink) {
         document.getElementById("telegramBtn").href = data.telegramLink;
         document.getElementById("tgInput").value = data.telegramLink;
       }
 
-      tickSetValueAnd2D();
-      if (mmt) renderSlots(mmt);
+      if (mmt) {
+        syncLiveDisplay(mmt, false);
+        renderSlots(mmt);
+      }
     });
 
     onValue(ref(db, "sgp2d_history"), snap => {
@@ -574,13 +606,4 @@
     });
 
     document.getElementById("saveTgBtn").addEventListener("click", async () => {
-      if (!isOnlineReady()) return;
-      const tg = document.getElementById("tgInput").value.trim();
-      if (!tg.startsWith("http")) return;
-      await set(ref(db, "sgp2d/telegramLink"), tg);
-      document.getElementById("adminMsg").textContent = "Telegram link updated.";
-    });
-  </script>
-</body>
-</html>
-
+     
