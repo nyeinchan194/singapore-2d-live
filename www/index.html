@@ -223,7 +223,7 @@
           <div class="sv-label">SET</div>
           <div class="sv-val" id="setVal">2543.41</div>
         </div>
-        <div class="main-2d" id="live2d">11</div>
+        <div class="main-2d" id="live2d">14</div>
         <div class="sv-box">
           <div class="sv-label">VALUE</div>
           <div class="sv-val" id="valVal">3645.41</div>
@@ -232,12 +232,12 @@
 
       <div class="updated-bar">
         <span class="check-circle" id="checkIcon">✓</span>
-        <span id="updatedText">Updated : ---- -- -- --:--:--</span>
+        <span id="updatedText">Updated : Live</span>
       </div>
 
       <div class="grid-6" id="slotsGrid"></div>
 
-      <div class="closed-banner" id="closedBanner" style="display:none;">
+      <div class="closed-banner" id="closedBanner">
         " We are closed every SUNDAY "
       </div>
     </section>
@@ -330,12 +330,12 @@
       adminPin: ADMIN_PIN,
       telegramLink: "https://t.me/your_admin",
       results: {},
+      resultsDate: "",
       publishedAt: 0,
       lastPublishedSlot: "",
       lastUpdatedTime: ""
     };
 
-    let latestHistoryTime = "";
     let serverOffsetMs = null;
     let dbConnected = false;
     let dbSynced = false;
@@ -378,49 +378,66 @@
       return new Date(utc + 6.5 * 3600000);
     }
 
+    function formatMMTDate(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
     function formatMMT(d) {
       const pad = n => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      return `${formatMMTDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
 
-    function format6DigitDecimal(num) {
-      const clamped = Math.max(0, Math.min(9999.99, Math.abs(Number(num) || 0)));
-      return clamped.toFixed(2).padStart(7, "0");
+    function random6DigitDecimal() {
+      const whole = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+      const frac = String(Math.floor(Math.random() * 100)).padStart(2, "0");
+      return `${whole}.${frac}`;
     }
 
-    function lastDigit(str) {
-      const m = String(str).match(/(\d)(?!.*\d)/);
-      return m ? m[1] : "0";
+    function digitsOnly(str) {
+      return String(str).replace(/\D/g, "");
     }
 
-    function renderUpdatedTime() {
-      const timeStr = state.lastUpdatedTime || latestHistoryTime;
-      document.getElementById("updatedText").textContent = timeStr
-        ? "Updated : " + timeStr
-        : "Updated : ---- -- -- --:--:--";
+    function computeMiddle2D(setStr, valStr) {
+      const sDigits = digitsOnly(setStr);
+      const vDigits = digitsOnly(valStr);
+      const setLast = sDigits.length ? sDigits[sDigits.length - 1] : "0";
+      const valBeforeLast = vDigits.length >= 2 ? vDigits[vDigits.length - 2] : "0";
+      return setLast + valBeforeLast;
     }
 
-    let setNum = 2543.41;
-    let valNum = 3645.41;
+    function isPublishedWithin5Min() {
+      const serverNowMs = getOnlineServerNow()?.getTime() || 0;
+      return Boolean(state.publishedAt && (serverNowMs - state.publishedAt < 5 * 60 * 1000));
+    }
+
+    function renderUpdatedBar() {
+      const active = isPublishedWithin5Min();
+      const checkIcon = document.getElementById("checkIcon");
+      const updatedText = document.getElementById("updatedText");
+      if (active) {
+        checkIcon.style.background = "var(--ok)";
+        updatedText.textContent = "Updated : " + (state.lastUpdatedTime || "Live");
+      } else {
+        checkIcon.style.background = "var(--accent)";
+        updatedText.textContent = "Updated : Live";
+      }
+    }
 
     function tickSetValueAnd2D() {
-      const serverNowMs = getOnlineServerNow()?.getTime() || 0;
-      const frozen = state.publishedAt && (serverNowMs - state.publishedAt < 5 * 60 * 1000);
-      if (frozen && state.lastPublishedSlot) {
+      const setStr = random6DigitDecimal();
+      const valStr = random6DigitDecimal();
+      document.getElementById("setVal").textContent = setStr;
+      document.getElementById("valVal").textContent = valStr;
+
+      if (isPublishedWithin5Min() && state.lastPublishedSlot) {
         const frozenVal = state.results?.[state.lastPublishedSlot];
         if (frozenVal) {
           document.getElementById("live2d").textContent = frozenVal;
           return;
         }
       }
-
-      setNum += (Math.random() - 0.5) * 18.5;
-      valNum += (Math.random() - 0.5) * 24.5;
-      const setStr = format6DigitDecimal(setNum);
-      const valStr = format6DigitDecimal(valNum);
-      document.getElementById("setVal").textContent = setStr;
-      document.getElementById("valVal").textContent = valStr;
-      document.getElementById("live2d").textContent = lastDigit(setStr) + lastDigit(valStr);
+      document.getElementById("live2d").textContent = computeMiddle2D(setStr, valStr);
     }
 
     setInterval(() => {
@@ -432,23 +449,26 @@
       if (!mmt) return;
 
       document.getElementById("mmtClock").textContent = "MMT " + formatMMT(mmt).split(" ")[1];
-      document.getElementById("closedBanner").style.display = mmt.getDay() === 0 ? "block" : "none";
+      document.getElementById("closedBanner").style.display = "block";
+      renderUpdatedBar();
       renderSlots(mmt);
     }, 1000);
 
     setInterval(() => {
       if (!isOnlineReady()) return;
       tickSetValueAnd2D();
-    }, 2000);
+    }, 3000);
 
     function renderSlots(mmt) {
       const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
+      const todayMMT = formatMMTDate(mmt);
+      const isTodayResults = state.resultsDate === todayMMT;
       const grid = document.getElementById("slotsGrid");
       grid.innerHTML = "";
 
       SLOTS.forEach(s => {
         const isDue = nowMins >= s.minutes;
-        const val = state.results?.[s.key];
+        const val = isTodayResults ? state.results?.[s.key] : null;
         const display = (isDue && val) ? val : "★";
         const el = document.createElement("div");
         el.className = "slot";
@@ -482,14 +502,13 @@
 
       const data = snap.val();
       if (!data) {
-        renderUpdatedTime();
+        renderUpdatedBar();
         return;
       }
       state = { ...state, ...data };
 
       const mmt = getMyanmarNow();
-      renderUpdatedTime();
-      document.getElementById("checkIcon").style.background = data.publishedAt ? "var(--ok)" : "var(--accent)";
+      renderUpdatedBar();
 
       if (data.telegramLink) {
         document.getElementById("telegramBtn").href = data.telegramLink;
@@ -503,15 +522,8 @@
     onValue(ref(db, "sgp2d_history"), snap => {
       const data = snap.val();
       const list = document.getElementById("historyList");
-      if (!data) {
-        latestHistoryTime = "";
-        renderUpdatedTime();
-        list.textContent = "မှတ်တမ်း မရှိသေးပါ။";
-        return;
-      }
+      if (!data) { list.textContent = "မှတ်တမ်း မရှိသေးပါ။"; return; }
       const rows = Object.values(data).reverse();
-      latestHistoryTime = rows[0]?.time || "";
-      renderUpdatedTime();
       list.innerHTML = rows.map(r => `
         <div class="history-item">
           <div><strong>${r.slot}</strong><div style="font-size:12px;color:var(--muted);">${r.time}</div></div>
@@ -544,11 +556,18 @@
 
       const mmt = getMyanmarNow();
       if (!mmt) return;
+      const todayMMT = formatMMTDate(mmt);
       const mmtStr = formatMMT(mmt);
-      await set(ref(db, `sgp2d/results/${slot}`), val);
+
+      if (state.resultsDate !== todayMMT) {
+        await set(ref(db, "sgp2d/results"), { [slot]: val });
+      } else {
+        await set(ref(db, `sgp2d/results/${slot}`), val);
+      }
+      await set(ref(db, "sgp2d/resultsDate"), todayMMT);
       await set(ref(db, "sgp2d/publishedAt"), serverTimestamp());
       await set(ref(db, "sgp2d/lastPublishedSlot"), slot);
-      await set(ref(db, "sgp2d/lastUpdatedTime"), mmtStr);
+      await set(ref(db, "sgp2d/lastUpdatedTime"), `${mmtStr} (${slot})`);
       await push(ref(db, "sgp2d_history"), { slot, value: val, time: mmtStr });
 
       document.getElementById("adminMsg").textContent = `Saved ${slot} -> ${val}`;
