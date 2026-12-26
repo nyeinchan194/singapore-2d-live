@@ -336,15 +336,25 @@
       lastUpdatedTime: ""
     };
 
-    let serverOffsetMs = null;
+    let serverOffsetMs = 0;
+    let hasServerOffset = false;
     let dbConnected = false;
     let dbSynced = false;
+    let gateTimeoutReached = false;
     let frozenSetVal = "2543.41";
     let frozenValVal = "3645.41";
     let frozenKey = "";
 
+    setTimeout(() => {
+      gateTimeoutReached = true;
+      applyOnlineGate();
+    }, 4500);
+
     function isOnlineReady() {
-      return navigator.onLine && dbConnected && dbSynced && typeof serverOffsetMs === "number";
+      if (!navigator.onLine) return false;
+      if (dbConnected && dbSynced) return true;
+      if (hasServerOffset && dbSynced) return true;
+      return gateTimeoutReached && (dbConnected || dbSynced);
     }
 
     function applyOnlineGate() {
@@ -361,7 +371,10 @@
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        if (!isOnlineReady()) return;
+        if (!navigator.onLine) {
+          applyOnlineGate();
+          return;
+        }
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
@@ -370,13 +383,11 @@
     });
 
     function getOnlineServerNow() {
-      if (typeof serverOffsetMs !== "number") return null;
-      return new Date(Date.now() + serverOffsetMs);
+      return new Date(Date.now() + (hasServerOffset ? serverOffsetMs : 0));
     }
 
     function getMyanmarNow() {
       const serverNow = getOnlineServerNow();
-      if (!serverNow) return null;
       const utc = serverNow.getTime() + serverNow.getTimezoneOffset() * 60000;
       return new Date(utc + 6.5 * 3600000);
     }
@@ -411,7 +422,7 @@
 
     function getActivePublishedInfo(mmt) {
       if (!mmt || !state.publishedAt || !state.lastPublishedSlot) return null;
-      const serverNowMs = getOnlineServerNow()?.getTime() || 0;
+      const serverNowMs = getOnlineServerNow().getTime();
       if (serverNowMs - state.publishedAt >= 5 * 60 * 1000) return null;
 
       const todayMMT = formatMMTDate(mmt);
@@ -469,13 +480,10 @@
     }
 
     setInterval(() => {
-      if (!isOnlineReady()) {
-        applyOnlineGate();
-        return;
-      }
-      const mmt = getMyanmarNow();
-      if (!mmt) return;
+      applyOnlineGate();
+      if (!navigator.onLine) return;
 
+      const mmt = getMyanmarNow();
       document.getElementById("mmtClock").textContent = "MMT " + formatMMT(mmt).split(" ")[1];
       document.getElementById("closedBanner").style.display = "block";
       syncLiveDisplay(mmt, false);
@@ -483,9 +491,8 @@
     }, 1000);
 
     setInterval(() => {
-      if (!isOnlineReady()) return;
+      if (!navigator.onLine) return;
       const mmt = getMyanmarNow();
-      if (!mmt) return;
       if (!getActivePublishedInfo(mmt)) {
         syncLiveDisplay(mmt, true);
       }
@@ -524,7 +531,10 @@
 
     onValue(ref(db, ".info/serverTimeOffset"), snap => {
       const offset = snap.val();
-      serverOffsetMs = typeof offset === "number" ? offset : null;
+      if (typeof offset === "number") {
+        serverOffsetMs = offset;
+        hasServerOffset = true;
+      }
       applyOnlineGate();
     });
 
@@ -545,10 +555,8 @@
         document.getElementById("tgInput").value = data.telegramLink;
       }
 
-      if (mmt) {
-        syncLiveDisplay(mmt, false);
-        renderSlots(mmt);
-      }
+      syncLiveDisplay(mmt, false);
+      renderSlots(mmt);
     });
 
     onValue(ref(db, "sgp2d_history"), snap => {
@@ -565,7 +573,7 @@
     });
 
     document.getElementById("verifyPinBtn").addEventListener("click", () => {
-      if (!isOnlineReady()) return;
+      if (!navigator.onLine) return;
       const pin = document.getElementById("pinInput").value.trim();
       const status = document.getElementById("pinStatus");
       const validPin = String(state.adminPin || ADMIN_PIN);
@@ -581,13 +589,12 @@
     });
 
     document.getElementById("saveResultBtn").addEventListener("click", async () => {
-      if (!isOnlineReady()) return;
+      if (!navigator.onLine) return;
       const slot = document.getElementById("slotSelect").value;
       const val = document.getElementById("resultInput").value.trim().padStart(2, "0").slice(-2);
       if (!/^\d{2}$/.test(val)) return;
 
       const mmt = getMyanmarNow();
-      if (!mmt) return;
       const todayMMT = formatMMTDate(mmt);
       const mmtStr = formatMMT(mmt);
 
@@ -602,8 +609,4 @@
       await set(ref(db, "sgp2d/lastUpdatedTime"), `${mmtStr} (${slot})`);
       await push(ref(db, "sgp2d_history"), { slot, value: val, time: mmtStr });
 
-      document.getElementById("adminMsg").textContent = `Saved ${slot} -> ${val}`;
-    });
-
-    document.getElementById("saveTgBtn").addEventListener("click", async () => {
-     
+  
