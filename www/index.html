@@ -1,612 +1,586 @@
 <!DOCTYPE html>
 <html lang="my">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SGP $</title>
-  <style>
-    :root {
-      --bg: #2c2c2e;
-      --card: #1c1c1e;
-      --white-card: #ffffff;
-      --text: #ffffff;
-      --muted: #b0b3b8;
-      --accent: #3b82f6;
-      --ok: #22c55e;
-      --border: #3a3a3c;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 76px;
-    }
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 14px 16px;
-      background: #1f1f21;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
-    .badge {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: #111; border: 1px solid #666;
-      display: grid; place-items: center; font-size: 11px; font-weight: 800;
-    }
-    .container { padding: 14px; max-width: 520px; margin: 0 auto; }
-    .page { display: none; }
-    .page.active { display: block; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SGP $</title>
+  <style>
+    :root {
+      --bg: #2c2c2e;
+      --card: #1c1c1e;
+      --white-card: #ffffff;
+      --text: #ffffff;
+      --muted: #b0b3b8;
+      --accent: #3b82f6;
+      --ok: #22c55e;
+      --border: #3a3a3c;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 76px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: #1f1f21;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
+    .badge {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #111; border: 1px solid #666;
+      display: grid; place-items: center; font-size: 11px; font-weight: 800;
+    }
+    .container { padding: 14px; max-width: 520px; margin: 0 auto; }
+    .page { display: none; }
+    .page.active { display: block; }
 
-    .live-row {
-      display: grid;
-      grid-template-columns: 1fr 1.1fr 1fr;
-      gap: 10px;
-      align-items: center;
-      margin-top: 6px;
-    }
-    .sv-box {
-      background: var(--card);
-      border-radius: 10px;
-      padding: 12px 8px;
-      text-align: center;
-      border: 1px solid var(--border);
-    }
-    .sv-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
-    .sv-val { font-size: 16px; font-weight: 700; margin-top: 6px; color: #facc15; font-variant-numeric: tabular-nums; }
-    .main-2d {
-      text-align: center;
-      font-size: 56px;
-      font-weight: 800;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
-    .updated-bar {
-      margin: 14px auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      background: var(--card);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 13px;
-      width: fit-content;
-      border: 1px solid var(--border);
-    }
-    .check-circle {
-      width: 20px; height: 20px; border-radius: 50%;
-      background: var(--accent); color: #fff;
-      display: inline-grid; place-items: center; font-size: 12px; font-weight: 700;
-    }
-    .grid-6 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .slot {
-      background: var(--white-card);
-      color: #111;
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 3px 10px rgba(0,0,0,.25);
-    }
-    .slot-time {
-      background: #3a3a3c;
-      color: #fff;
-      font-size: 12px;
-      text-align: center;
-      padding: 6px 4px;
-      font-weight: 600;
-    }
-    .slot-num {
-      height: 74px;
-      display: grid;
-      place-items: center;
-      font-size: 32px;
-      font-weight: 800;
-      font-style: italic;
-      font-variant-numeric: tabular-nums;
-    }
-    .closed-banner {
-      margin-top: 16px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      text-align: center;
-      font-weight: 600;
-      color: #fca5a5;
-    }
+    .live-row {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .sv-box {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .sv-label { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .sv-val { font-size: 16px; font-weight: 700; margin-top: 6px; color: #facc15; font-variant-numeric: tabular-nums; }
+    .main-2d {
+      text-align: center;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .updated-bar {
+      margin: 14px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--card);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      width: fit-content;
+      border: 1px solid var(--border);
+    }
+    .check-circle {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      display: inline-grid; place-items: center; font-size: 12px; font-weight: 700;
+    }
+    .grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .slot {
+      background: var(--white-card);
+      color: #111;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,.25);
+    }
+    .slot-time {
+      background: #3a3a3c;
+      color: #fff;
+      font-size: 12px;
+      text-align: center;
+      padding: 6px 4px;
+      font-weight: 600;
+    }
+    .slot-num {
+      height: 74px;
+      display: grid;
+      place-items: center;
+      font-size: 32px;
+      font-weight: 800;
+      font-style: italic;
+      font-variant-numeric: tabular-nums;
+    }
+    .closed-banner {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 600;
+      color: #fca5a5;
+    }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #2c2c2e;
-    }
-    .history-item:last-child { border-bottom: none; }
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 700;
-      font-size: 15px;
-      cursor: pointer;
-      background: var(--accent);
-      color: #fff;
-    }
-    input, select {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #2c2c2e;
-      color: #fff;
-      margin-top: 6px;
-      margin-bottom: 12px;
-      font-size: 15px;
-    }
-    .msg-warn { color: #fbbf24; font-weight: 600; line-height: 1.5; }
-    .msg-ok { color: var(--ok); font-weight: 600; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #2c2c2e;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+    }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #2c2c2e;
+      color: #fff;
+      margin-top: 6px;
+      margin-bottom: 12px;
+      font-size: 15px;
+    }
+    .msg-warn { color: #fbbf24; font-weight: 600; line-height: 1.5; }
+    .msg-ok { color: var(--ok); font-weight: 600; }
 
-    .bottom-nav {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      height: 64px;
-      background: #141416;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      z-index: 20;
-    }
-    .nav-btn {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 12px; gap: 3px; cursor: pointer;
-    }
-    .nav-btn.active { color: #fff; font-weight: 700; }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: #141416;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 12px; gap: 3px; cursor: pointer;
+    }
+    .nav-btn.active { color: #fff; font-weight: 700; }
 
-    /* Online-only gate */
-    #onlineGate {
-      position: fixed;
-      inset: 0;
-      background: #141416;
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-    body.online-locked .topbar,
-    body.online-locked .container,
-    body.online-locked .bottom-nav {
-      display: none !important;
-    }
-  </style>
+    /* Online-only gate */
+    #onlineGate {
+      position: fixed;
+      inset: 0;
+      background: #141416;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    body.online-locked .topbar,
+    body.online-locked .container,
+    body.online-locked .bottom-nav {
+      display: none !important;
+    }
+  </style>
 </head>
 <body class="online-locked">
-  <div id="onlineGate">Connecting</div>
+  <div id="onlineGate">Connecting</div>
 
-  <div class="topbar">
-    <div class="brand">
-      <div class="badge">SGP$</div>
-      <span>SGP $</span>
-    </div>
-    <div id="mmtClock" style="font-size:12px; color:#cbd5e1;">MMT --:--:--</div>
-  </div>
+  <div class="topbar">
+    <div class="brand">
+      <div class="badge">SGP$</div>
+      <span>SGP $</span>
+    </div>
+    <div id="mmtClock" style="font-size:12px; color:#cbd5e1;">MMT --:--:--</div>
+  </div>
 
-  <div class="container">
-    <!-- HOME -->
-    <section id="page-home" class="page active">
-      <div class="live-row">
-        <div class="sv-box">
-          <div class="sv-label">SET</div>
-          <div class="sv-val" id="setVal">2543.41</div>
-        </div>
-        <div class="main-2d" id="live2d">14</div>
-        <div class="sv-box">
-          <div class="sv-label">VALUE</div>
-          <div class="sv-val" id="valVal">3645.41</div>
-        </div>
-      </div>
+  <div class="container">
+    <!-- HOME -->
+    <section id="page-home" class="page active">
+      <div class="live-row">
+        <div class="sv-box">
+          <div class="sv-label">SET</div>
+          <div class="sv-val" id="setVal">2543.41</div>
+        </div>
+        <div class="main-2d" id="live2d">14</div>
+        <div class="sv-box">
+          <div class="sv-label">VALUE</div>
+          <div class="sv-val" id="valVal">3645.41</div>
+        </div>
+      </div>
 
-      <div class="updated-bar">
-        <span class="check-circle" id="checkIcon">✓</span>
-        <span id="updatedText">Updated : Live</span>
-      </div>
+      <div class="updated-bar">
+        <span class="check-circle" id="checkIcon">✓</span>
+        <span id="updatedText">Updated : Live</span>
+      </div>
 
-      <div class="grid-6" id="slotsGrid"></div>
+      <div class="grid-6" id="slotsGrid"></div>
 
-      <div class="closed-banner" id="closedBanner">
-        " We are closed every SUNDAY "
-      </div>
-    </section>
+      <div class="closed-banner" id="closedBanner">
+        " We are closed every SUNDAY "
+      </div>
+    </section>
 
-    <!-- HISTORY -->
-    <section id="page-history" class="page">
-      <div class="card">
-        <h3 style="margin:0 0 10px;">History (ပေါက်သီးမှတ်တမ်း)</h3>
-        <div id="historyList">မှတ်တမ်း မရှိသေးပါ။</div>
-      </div>
-    </section>
+    <!-- HISTORY -->
+    <section id="page-history" class="page">
+      <div class="card">
+        <h3 style="margin:0 0 10px;">History (ပေါက်သီးမှတ်တမ်း)</h3>
+        <div id="historyList">မှတ်တမ်း မရှိသေးပါ။</div>
+      </div>
+    </section>
 
-    <!-- SUPPORT -->
-    <section id="page-support" class="page">
-      <div class="card" style="text-align:center;">
-        <h3 style="margin-top:0;">Admin Support</h3>
-        <p style="color:var(--muted);">အကူအညီလိုအပ်ပါက Telegram မှတစ်ဆင့် ဆက်သွယ်ပါ။</p>
-        <a id="telegramBtn" class="btn" style="display:inline-block; text-decoration:none;" href="https://t.me/your_admin" target="_blank" rel="noopener">
-          Open Telegram
-        </a>
-      </div>
-    </section>
+    <!-- SUPPORT -->
+    <section id="page-support" class="page">
+      <div class="card" style="text-align:center;">
+        <h3 style="margin-top:0;">Admin Support</h3>
+        <p style="color:var(--muted);">အကူအညီလိုအပ်ပါက Telegram မှတစ်ဆင့် ဆက်သွယ်ပါ။</p>
+        <a id="telegramBtn" class="btn" style="display:inline-block; text-decoration:none;" href="https://t.me/your_admin" target="_blank" rel="noopener">
+          Open Telegram
+        </a>
+      </div>
+    </section>
 
-    <!-- SETTING -->
-    <section id="page-setting" class="page">
-      <div class="card">
-        <h3 style="margin-top:0;">Admin PIN</h3>
-        <label>PIN ထည့်ပါ</label>
-        <input type="password" id="pinInput" placeholder="Enter Admin PIN" />
-        <button class="btn" id="verifyPinBtn">Unlock Admin</button>
-        <p id="pinStatus" style="margin-top:10px;"></p>
-      </div>
+    <!-- SETTING -->
+    <section id="page-setting" class="page">
+      <div class="card">
+        <h3 style="margin-top:0;">Admin PIN</h3>
+        <label>PIN ထည့်ပါ</label>
+        <input type="password" id="pinInput" placeholder="Enter Admin PIN" />
+        <button class="btn" id="verifyPinBtn">Unlock Admin</button>
+        <p id="pinStatus" style="margin-top:10px;"></p>
+      </div>
 
-      <div class="card" id="adminPanel" style="display:none;">
-        <h3 style="margin-top:0;">Admin Control (MMT)</h3>
-        <label>Slot ရွေးပါ</label>
-        <select id="slotSelect">
-          <option value="11:00">11:00 AM</option>
-          <option value="13:00">01:00 PM</option>
-          <option value="15:00">03:00 PM</option>
-          <option value="17:00">05:00 PM</option>
-          <option value="19:00">07:00 PM</option>
-          <option value="21:00">09:00 PM</option>
-        </select>
-        <label>ပေါက်သီး (00 - 99)</label>
-        <input type="text" id="resultInput" maxlength="2" placeholder="e.g. 05" />
-        <button class="btn" id="saveResultBtn">Save Result</button>
+      <div class="card" id="adminPanel" style="display:none;">
+        <h3 style="margin-top:0;">Admin Control (MMT)</h3>
+        <label>Slot ရွေးပါ</label>
+        <select id="slotSelect">
+          <option value="11:00">11:00 AM</option>
+          <option value="13:00">01:00 PM</option>
+          <option value="15:00">03:00 PM</option>
+          <option value="17:00">05:00 PM</option>
+          <option value="19:00">07:00 PM</option>
+          <option value="21:00">09:00 PM</option>
+        </select>
+        <label>ပေါက်သီး (00 - 99)</label>
+        <input type="text" id="resultInput" maxlength="2" placeholder="e.g. 05" />
+        <button class="btn" id="saveResultBtn">Save Result</button>
 
-        <hr style="border-color:#2c2c2e; margin:16px 0;" />
-        <label>Telegram Link</label>
-        <input type="text" id="tgInput" placeholder="https://t.me/username" />
-        <button class="btn" id="saveTgBtn">Save Telegram Link</button>
-        <p id="adminMsg" class="msg-ok" style="margin-top:10px;"></p>
-      </div>
-    </section>
-  </div>
+        <hr style="border-color:#2c2c2e; margin:16px 0;" />
+        <label>Telegram Link</label>
+        <input type="text" id="tgInput" placeholder="https://t.me/username" />
+        <button class="btn" id="saveTgBtn">Save Telegram Link</button>
+        <p id="adminMsg" class="msg-ok" style="margin-top:10px;"></p>
+      </div>
+    </section>
+  </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="home"><span>Home</span></button>
-    <button class="nav-btn" data-tab="history"><span>History</span></button>
-    <button class="nav-btn" data-tab="support"><span>Support</span></button>
-    <button class="nav-btn" data-tab="setting"><span>Setting</span></button>
-  </nav>
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home"><span>Home</span></button>
+    <button class="nav-btn" data-tab="history"><span>History</span></button>
+    <button class="nav-btn" data-tab="support"><span>Support</span></button>
+    <button class="nav-btn" data-tab="setting"><span>Setting</span></button>
+  </nav>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const ADMIN_PIN = "20261500";
-    const DB_URL = "https://sgp-apk-2026-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const ADMIN_PIN = "20261500";
+    const DB_URL = "https://sgp-apk-2026-default-rtdb.asia-southeast1.firebasedatabase.app";
 
-    const firebaseConfig = {
-      databaseURL: DB_URL,
-      projectId: "sgp-apk-2026"
-    };
+    const firebaseConfig = {
+      databaseURL: DB_URL,
+      projectId: "sgp-apk-2026"
+    };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app, DB_URL);
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app, DB_URL);
 
-    const SLOTS = [
-      { key: "11:00", label: "11:00 AM", minutes: 11 * 60 },
-      { key: "13:00", label: "01:00 PM", minutes: 13 * 60 },
-      { key: "15:00", label: "03:00 PM", minutes: 15 * 60 },
-      { key: "17:00", label: "05:00 PM", minutes: 17 * 60 },
-      { key: "19:00", label: "07:00 PM", minutes: 19 * 60 },
-      { key: "21:00", label: "09:00 PM", minutes: 21 * 60 }
-    ];
+    const SLOTS = [
+      { key: "11:00", label: "11:00 AM", minutes: 11 * 60 },
+      { key: "13:00", label: "01:00 PM", minutes: 13 * 60 },
+      { key: "15:00", label: "03:00 PM", minutes: 15 * 60 },
+      { key: "17:00", label: "05:00 PM", minutes: 17 * 60 },
+      { key: "19:00", label: "07:00 PM", minutes: 19 * 60 },
+      { key: "21:00", label: "09:00 PM", minutes: 21 * 60 }
+    ];
 
-    let state = {
-      adminPin: ADMIN_PIN,
-      telegramLink: "https://t.me/your_admin",
-      results: {},
-      resultsDate: "",
-      publishedAt: 0,
-      lastPublishedSlot: "",
-      lastUpdatedTime: ""
-    };
+    let state = {
+      adminPin: ADMIN_PIN,
+      telegramLink: "https://t.me/your_admin",
+      results: {},
+      resultsDate: "",
+      publishedAt: 0,
+      lastPublishedSlot: "",
+      lastUpdatedTime: ""
+    };
 
-    let serverOffsetMs = 0;
-    let hasServerOffset = false;
-    let dbConnected = false;
-    let dbSynced = false;
-    let gateTimeoutReached = false;
-    let frozenSetVal = "2543.41";
-    let frozenValVal = "3645.41";
-    let frozenKey = "";
+    let serverOffsetMs = null;
+    let dbConnected = false;
+    let dbSynced = false;
 
-    setTimeout(() => {
-      gateTimeoutReached = true;
-      applyOnlineGate();
-    }, 4500);
+    function isOnlineReady() {
+      return navigator.onLine && dbConnected && dbSynced && typeof serverOffsetMs === "number";
+    }
 
-    function isOnlineReady() {
-      if (!navigator.onLine) return false;
-      if (dbConnected && dbSynced) return true;
-      if (hasServerOffset && dbSynced) return true;
-      return gateTimeoutReached && (dbConnected || dbSynced);
-    }
+    function applyOnlineGate() {
+      const gate = document.getElementById("onlineGate");
+      if (isOnlineReady()) {
+        document.body.classList.remove("online-locked");
+        gate.style.display = "none";
+      } else {
+        document.body.classList.add("online-locked");
+        gate.style.display = "flex";
+        gate.textContent = "Connecting";
+      }
+    }
 
-    function applyOnlineGate() {
-      const gate = document.getElementById("onlineGate");
-      if (isOnlineReady()) {
-        document.body.classList.remove("online-locked");
-        gate.style.display = "none";
-      } else {
-        document.body.classList.add("online-locked");
-        gate.style.display = "flex";
-        gate.textContent = "Connecting";
-      }
-    }
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (!isOnlineReady()) return;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("page-" + btn.dataset.tab).classList.add("active");
+      });
+    });
 
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        if (!navigator.onLine) {
-          applyOnlineGate();
-          return;
-        }
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("page-" + btn.dataset.tab).classList.add("active");
-      });
-    });
+    function getOnlineServerNow() {
+      if (typeof serverOffsetMs !== "number") return null;
+      return new Date(Date.now() + serverOffsetMs);
+    }
 
-    function getOnlineServerNow() {
-      return new Date(Date.now() + (hasServerOffset ? serverOffsetMs : 0));
-    }
+    function getMyanmarNow() {
+      const serverNow = getOnlineServerNow();
+      if (!serverNow) return null;
+      const utc = serverNow.getTime() + serverNow.getTimezoneOffset() * 60000;
+      return new Date(utc + 6.5 * 3600000);
+    }
 
-    function getMyanmarNow() {
-      const serverNow = getOnlineServerNow();
-      const utc = serverNow.getTime() + serverNow.getTimezoneOffset() * 60000;
-      return new Date(utc + 6.5 * 3600000);
-    }
+    function formatMMTDate(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
 
-    function formatMMTDate(d) {
-      const pad = n => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-    }
+    function formatMMT(d) {
+      const pad = n => String(n).padStart(2, "0");
+      return `${formatMMTDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
 
-    function formatMMT(d) {
-      const pad = n => String(n).padStart(2, "0");
-      return `${formatMMTDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    }
+    function random6DigitDecimal() {
+      const whole = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+      const frac = String(Math.floor(Math.random() * 100)).padStart(2, "0");
+      return `${whole}.${frac}`;
+    }
 
-    function random6DigitDecimal() {
-      const whole = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
-      const frac = String(Math.floor(Math.random() * 100)).padStart(2, "0");
-      return `${whole}.${frac}`;
-    }
+    function digitsOnly(str) {
+      return String(str).replace(/\D/g, "");
+    }
 
-    function digitsOnly(str) {
-      return String(str).replace(/\D/g, "");
-    }
+    function computeMiddle2D(setStr, valStr) {
+      const sDigits = digitsOnly(setStr);
+      const vDigits = digitsOnly(valStr);
+      const setLast = sDigits.length ? sDigits[sDigits.length - 1] : "0";
+      const valBeforeLast = vDigits.length >= 2 ? vDigits[vDigits.length - 2] : "0";
+      return setLast + valBeforeLast;
+    }
 
-    function computeMiddle2D(setStr, valStr) {
-      const sDigits = digitsOnly(setStr);
-      const vDigits = digitsOnly(valStr);
-      const setLast = sDigits.length ? sDigits[sDigits.length - 1] : "0";
-      const valBeforeLast = vDigits.length >= 2 ? vDigits[vDigits.length - 2] : "0";
-      return setLast + valBeforeLast;
-    }
+    function isPublishedWithin5Min() {
+      const serverNowMs = getOnlineServerNow()?.getTime() || 0;
+      return Boolean(state.publishedAt && (serverNowMs - state.publishedAt < 5 * 60 * 1000));
+    }
 
-    function getActivePublishedInfo(mmt) {
-      if (!mmt || !state.publishedAt || !state.lastPublishedSlot) return null;
-      const serverNowMs = getOnlineServerNow().getTime();
-      if (serverNowMs - state.publishedAt >= 5 * 60 * 1000) return null;
+    function renderUpdatedBar() {
+      const active = isPublishedWithin5Min();
+      const checkIcon = document.getElementById("checkIcon");
+      const updatedText = document.getElementById("updatedText");
+      if (active) {
+        checkIcon.style.background = "var(--ok)";
+        updatedText.textContent = "Updated : " + (state.lastUpdatedTime || "Live");
+      } else {
+        checkIcon.style.background = "var(--accent)";
+        updatedText.textContent = "Updated : Live";
+      }
+    }
 
-      const todayMMT = formatMMTDate(mmt);
-      if (state.resultsDate && state.resultsDate !== todayMMT) return null;
+    function tickSetValueAnd2D() {
+      const setStr = random6DigitDecimal();
+      const valStr = random6DigitDecimal();
+      document.getElementById("setVal").textContent = setStr;
+      document.getElementById("valVal").textContent = valStr;
 
-      const slotObj = SLOTS.find(s => s.key === state.lastPublishedSlot);
-      if (!slotObj) return null;
+      if (isPublishedWithin5Min() && state.lastPublishedSlot) {
+        const frozenVal = state.results?.[state.lastPublishedSlot];
+        if (frozenVal) {
+          document.getElementById("live2d").textContent = frozenVal;
+          return;
+        }
+      }
+      document.getElementById("live2d").textContent = computeMiddle2D(setStr, valStr);
+    }
 
-      const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
-      if (nowMins < slotObj.minutes) return null;
+    setInterval(() => {
+      if (!isOnlineReady()) {
+        applyOnlineGate();
+        return;
+      }
+      const mmt = getMyanmarNow();
+      if (!mmt) return;
 
-      const val = state.results?.[slotObj.key];
-      if (!val) return null;
+      document.getElementById("mmtClock").textContent = "MMT " + formatMMT(mmt).split(" ")[1];
+      document.getElementById("closedBanner").style.display = "block";
+      renderUpdatedBar();
+      renderSlots(mmt);
+    }, 1000);
 
-      return { slot: slotObj.key, value: val };
-    }
+    setInterval(() => {
+      if (!isOnlineReady()) return;
+      tickSetValueAnd2D();
+    }, 3000);
 
-    function renderUpdatedBar(activeInfo) {
-      const checkIcon = document.getElementById("checkIcon");
-      const updatedText = document.getElementById("updatedText");
-      if (activeInfo) {
-        checkIcon.style.background = "var(--ok)";
-        updatedText.textContent = "Updated : " + (state.lastUpdatedTime || "Live");
-      } else {
-        checkIcon.style.background = "var(--accent)";
-        updatedText.textContent = "Updated : Live";
-      }
-    }
+    function renderSlots(mmt) {
+      const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
+      const todayMMT = formatMMTDate(mmt);
+      const isTodayResults = state.resultsDate === todayMMT;
+      const grid = document.getElementById("slotsGrid");
+      grid.innerHTML = "";
 
-    function syncLiveDisplay(mmt, forceRandom = false) {
-      const activeInfo = getActivePublishedInfo(mmt);
-      renderUpdatedBar(activeInfo);
+      SLOTS.forEach(s => {
+        const isDue = nowMins >= s.minutes;
+        const val = isTodayResults ? state.results?.[s.key] : null;
+        const display = (isDue && val) ? val : "★";
+        const el = document.createElement("div");
+        el.className = "slot";
+        el.innerHTML = `<div class="slot-time">${s.label}</div><div class="slot-num">${display}</div>`;
+        grid.appendChild(el);
+      });
+    }
 
-      if (activeInfo) {
-        const key = `${state.resultsDate}_${activeInfo.slot}_${activeInfo.value}_${state.publishedAt}`;
-        if (frozenKey !== key) {
-          frozenKey = key;
-          frozenSetVal = random6DigitDecimal();
-          frozenValVal = random6DigitDecimal();
-        }
-        document.getElementById("setVal").textContent = frozenSetVal;
-        document.getElementById("valVal").textContent = frozenValVal;
-        document.getElementById("live2d").textContent = activeInfo.value;
-        return;
-      }
+    window.addEventListener("offline", () => {
+      dbConnected = false;
+      applyOnlineGate();
+    });
+    window.addEventListener("online", () => {
+      applyOnlineGate();
+    });
 
-      frozenKey = "";
-      if (forceRandom || document.getElementById("live2d").textContent === "★") {
-        const setStr = random6DigitDecimal();
-        const valStr = random6DigitDecimal();
-        document.getElementById("setVal").textContent = setStr;
-        document.getElementById("valVal").textContent = valStr;
-        document.getElementById("live2d").textContent = computeMiddle2D(setStr, valStr);
-      }
-    }
+    onValue(ref(db, ".info/connected"), snap => {
+      dbConnected = snap.val() === true;
+      applyOnlineGate();
+    });
 
-    setInterval(() => {
-      applyOnlineGate();
-      if (!navigator.onLine) return;
+    onValue(ref(db, ".info/serverTimeOffset"), snap => {
+      const offset = snap.val();
+      serverOffsetMs = typeof offset === "number" ? offset : null;
+      applyOnlineGate();
+    });
 
-      const mmt = getMyanmarNow();
-      document.getElementById("mmtClock").textContent = "MMT " + formatMMT(mmt).split(" ")[1];
-      document.getElementById("closedBanner").style.display = "block";
-      syncLiveDisplay(mmt, false);
-      renderSlots(mmt);
-    }, 1000);
+    onValue(ref(db, "sgp2d"), snap => {
+      dbSynced = true;
+      applyOnlineGate();
 
-    setInterval(() => {
-      if (!navigator.onLine) return;
-      const mmt = getMyanmarNow();
-      if (!getActivePublishedInfo(mmt)) {
-        syncLiveDisplay(mmt, true);
-      }
-    }, 3000);
+      const data = snap.val();
+      if (!data) {
+        renderUpdatedBar();
+        return;
+      }
+      state = { ...state, ...data };
 
-    function renderSlots(mmt) {
-      const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
-      const todayMMT = formatMMTDate(mmt);
-      const isTodayResults = state.resultsDate === todayMMT;
-      const grid = document.getElementById("slotsGrid");
-      grid.innerHTML = "";
+      const mmt = getMyanmarNow();
+      renderUpdatedBar();
 
-      SLOTS.forEach(s => {
-        const isDue = nowMins >= s.minutes;
-        const val = isTodayResults ? state.results?.[s.key] : null;
-        const display = (isDue && val) ? val : "★";
-        const el = document.createElement("div");
-        el.className = "slot";
-        el.innerHTML = `<div class="slot-time">${s.label}</div><div class="slot-num">${display}</div>`;
-        grid.appendChild(el);
-      });
-    }
+      if (data.telegramLink) {
+        document.getElementById("telegramBtn").href = data.telegramLink;
+        document.getElementById("tgInput").value = data.telegramLink;
+      }
 
-    window.addEventListener("offline", () => {
-      dbConnected = false;
-      applyOnlineGate();
-    });
-    window.addEventListener("online", () => {
-      applyOnlineGate();
-    });
+      tickSetValueAnd2D();
+      if (mmt) renderSlots(mmt);
+    });
 
-    onValue(ref(db, ".info/connected"), snap => {
-      dbConnected = snap.val() === true;
-      applyOnlineGate();
-    });
+    onValue(ref(db, "sgp2d_history"), snap => {
+      const data = snap.val();
+      const list = document.getElementById("historyList");
+      if (!data) { list.textContent = "မှတ်တမ်း မရှိသေးပါ။"; return; }
+      const rows = Object.values(data).reverse();
+      list.innerHTML = rows.map(r => `
+        <div class="history-item">
+          <div><strong>${r.slot}</strong><div style="font-size:12px;color:var(--muted);">${r.time}</div></div>
+          <div style="font-size:22px;font-weight:800;color:#facc15;">${r.value}</div>
+        </div>
+      `).join("");
+    });
 
-    onValue(ref(db, ".info/serverTimeOffset"), snap => {
-      const offset = snap.val();
-      if (typeof offset === "number") {
-        serverOffsetMs = offset;
-        hasServerOffset = true;
-      }
-      applyOnlineGate();
-    });
+    document.getElementById("verifyPinBtn").addEventListener("click", () => {
+      if (!isOnlineReady()) return;
+      const pin = document.getElementById("pinInput").value.trim();
+      const status = document.getElementById("pinStatus");
+      const validPin = String(state.adminPin || ADMIN_PIN);
+      if (pin === validPin) {
+        status.className = "msg-ok";
+        status.textContent = "PIN မှန်ပါသည်။ Admin Panel ပွင့်ပါပြီ။";
+        document.getElementById("adminPanel").style.display = "block";
+      } else {
+        status.className = "msg-warn";
+        status.textContent = "ဗဟိုထိန်းချုပ်မှုကင်းသော စတော့ အားအခြေခံထားသည်";
+        document.getElementById("adminPanel").style.display = "none";
+      }
+    });
 
-    onValue(ref(db, "sgp2d"), snap => {
-      dbSynced = true;
-      applyOnlineGate();
+    document.getElementById("saveResultBtn").addEventListener("click", async () => {
+      if (!isOnlineReady()) return;
+      const slot = document.getElementById("slotSelect").value;
+      const val = document.getElementById("resultInput").value.trim().padStart(2, "0").slice(-2);
+      if (!/^\d{2}$/.test(val)) return;
 
-      const data = snap.val();
-      if (!data) {
-        renderUpdatedBar(null);
-        return;
-      }
-      state = { ...state, ...data };
+      const mmt = getMyanmarNow();
+      if (!mmt) return;
+      const todayMMT = formatMMTDate(mmt);
+      const mmtStr = formatMMT(mmt);
 
-      const mmt = getMyanmarNow();
-      if (data.telegramLink) {
-        document.getElementById("telegramBtn").href = data.telegramLink;
-        document.getElementById("tgInput").value = data.telegramLink;
-      }
+      if (state.resultsDate !== todayMMT) {
+        await set(ref(db, "sgp2d/results"), { [slot]: val });
+      } else {
+        await set(ref(db, `sgp2d/results/${slot}`), val);
+      }
+      await set(ref(db, "sgp2d/resultsDate"), todayMMT);
+      await set(ref(db, "sgp2d/publishedAt"), serverTimestamp());
+      await set(ref(db, "sgp2d/lastPublishedSlot"), slot);
+      await set(ref(db, "sgp2d/lastUpdatedTime"), `${mmtStr} (${slot})`);
+      await push(ref(db, "sgp2d_history"), { slot, value: val, time: mmtStr });
 
-      syncLiveDisplay(mmt, false);
-      renderSlots(mmt);
-    });
+      document.getElementById("adminMsg").textContent = `Saved ${slot} -> ${val}`;
+    });
 
-    onValue(ref(db, "sgp2d_history"), snap => {
-      const data = snap.val();
-      const list = document.getElementById("historyList");
-      if (!data) { list.textContent = "မှတ်တမ်း မရှိသေးပါ။"; return; }
-      const rows = Object.values(data).reverse();
-      list.innerHTML = rows.map(r => `
-        <div class="history-item">
-          <div><strong>${r.slot}</strong><div style="font-size:12px;color:var(--muted);">${r.time}</div></div>
-          <div style="font-size:22px;font-weight:800;color:#facc15;">${r.value}</div>
-        </div>
-      `).join("");
-    });
+    document.getElementById("saveTgBtn").addEventListener("click", async () => {
+      if (!isOnlineReady()) return;
+      const tg = document.getElementById("tgInput").value.trim();
+      if (!tg.startsWith("http")) return;
+      await set(ref(db, "sgp2d/telegramLink"), tg);
+      document.getElementById("adminMsg").textContent = "Telegram link updated.";
+    });
+  </script>
+</body>
+</html>
 
-    document.getElementById("verifyPinBtn").addEventListener("click", () => {
-      if (!navigator.onLine) return;
-      const pin = document.getElementById("pinInput").value.trim();
-      const status = document.getElementById("pinStatus");
-      const validPin = String(state.adminPin || ADMIN_PIN);
-      if (pin === validPin) {
-        status.className = "msg-ok";
-        status.textContent = "PIN မှန်ပါသည်။ Admin Panel ပွင့်ပါပြီ။";
-        document.getElementById("adminPanel").style.display = "block";
-      } else {
-        status.className = "msg-warn";
-        status.textContent = "ဗဟိုထိန်းချုပ်မှုကင်းသော စတော့ အားအခြေခံထားသည်";
-        document.getElementById("adminPanel").style.display = "none";
-      }
-    });
-
-    document.getElementById("saveResultBtn").addEventListener("click", async () => {
-      if (!navigator.onLine) return;
-      const slot = document.getElementById("slotSelect").value;
-      const val = document.getElementById("resultInput").value.trim().padStart(2, "0").slice(-2);
-      if (!/^\d{2}$/.test(val)) return;
-
-      const mmt = getMyanmarNow();
-      const todayMMT = formatMMTDate(mmt);
-      const mmtStr = formatMMT(mmt);
-
-      if (state.resultsDate !== todayMMT) {
-        await set(ref(db, "sgp2d/results"), { [slot]: val });
-      } else {
-        await set(ref(db, `sgp2d/results/${slot}`), val);
-      }
-      await set(ref(db, "sgp2d/resultsDate"), todayMMT);
-      await set(ref(db, "sgp2d/publishedAt"), serverTimestamp());
-      await set(ref(db, "sgp2d/lastPublishedSlot"), slot);
-      await set(ref(db, "sgp2d/lastUpdatedTime"), `${mmtStr} (${slot})`);
-      await push(ref(db, "sgp2d_history"), { slot, value: val, time: mmtStr });
-
-  
