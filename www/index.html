@@ -133,14 +133,56 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .history-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid #2c2c2e;
+    .history-day-group {
+      margin-bottom: 18px;
     }
-    .history-item:last-child { border-bottom: none; }
+    .history-day-group:last-child {
+      margin-bottom: 0;
+    }
+    .history-date {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: #e5e7eb;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    .history-grid-6 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .history-card {
+      background: #141416;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .history-num {
+      font-size: 20px;
+      font-weight: 800;
+      font-style: italic;
+      color: #ffffff;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-suit {
+      text-align: center;
+      font-size: 22px;
+      color: #f3f4f6;
+      line-height: 1;
+    }
+    .history-slot {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
     .btn {
       width: 100%;
       padding: 12px;
@@ -245,8 +287,8 @@
     <!-- HISTORY -->
     <section id="page-history" class="page">
       <div class="card">
-        <h3 style="margin:0 0 10px;">History (ပေါက်သီးမှတ်တမ်း)</h3>
-        <div id="historyList">မှတ်တမ်း မရှိသေးပါ။</div>
+        <h3 style="margin:0 0 12px; text-align:center;">History</h3>
+        <div id="historyList" style="text-align:center; color:var(--muted);">No history yet.</div>
       </div>
     </section>
 
@@ -304,7 +346,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, push, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const ADMIN_PIN = "20261500";
     const DB_URL = "https://sgp-apk-2026-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -381,6 +423,12 @@
     function formatMMTDate(d) {
       const pad = n => String(n).padStart(2, "0");
       return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+    }
+
+    function formatDisplayDate(isoDate) {
+      const parts = String(isoDate || "").split("-");
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }
 
     function formatMMT(d) {
@@ -477,6 +525,36 @@
       });
     }
 
+    function normalizeHistoryByDay(data) {
+      const dayMap = {};
+      if (!data || typeof data !== "object") return dayMap;
+
+      for (const [key, entry] of Object.entries(data)) {
+        if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+          const hasSlotFields = Object.keys(entry).some(k => SLOTS.some(s => s.key === k));
+          if (hasSlotFields) {
+            const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(key) ? key : "";
+            if (!isoDate) continue;
+            dayMap[isoDate] = dayMap[isoDate] || {};
+            for (const s of SLOTS) {
+              if (entry[s.key] != null) {
+                const v = typeof entry[s.key] === "object" ? entry[s.key].value : entry[s.key];
+                if (/^\d{2}$/.test(String(v))) dayMap[isoDate][s.key] = String(v);
+              }
+            }
+          } else if (entry.slot && entry.value && entry.time) {
+            const isoDate = String(entry.time).slice(0, 10);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) continue;
+            dayMap[isoDate] = dayMap[isoDate] || {};
+            if (SLOTS.some(s => s.key === entry.slot) && /^\d{2}$/.test(String(entry.value))) {
+              dayMap[isoDate][entry.slot] = String(entry.value);
+            }
+          }
+        }
+      }
+      return dayMap;
+    }
+
     window.addEventListener("offline", () => {
       dbConnected = false;
       applyOnlineGate();
@@ -522,65 +600,37 @@
     onValue(ref(db, "sgp2d_history"), snap => {
       const data = snap.val();
       const list = document.getElementById("historyList");
-      if (!data) { list.textContent = "မှတ်တမ်း မရှိသေးပါ။"; return; }
-      const rows = Object.values(data).reverse();
-      list.innerHTML = rows.map(r => `
-        <div class="history-item">
-          <div><strong>${r.slot}</strong><div style="font-size:12px;color:var(--muted);">${r.time}</div></div>
-          <div style="font-size:22px;font-weight:800;color:#facc15;">${r.value}</div>
-        </div>
-      `).join("");
+      const dayMap = normalizeHistoryByDay(data);
+      const dates = Object.keys(dayMap).sort((a, b) => b.localeCompare(a));
+
+      if (!dates.length) {
+        list.textContent = "No history yet.";
+        return;
+      }
+
+      list.innerHTML = dates.map(isoDate => {
+        const slotsObj = dayMap[isoDate] || {};
+        const cardsHtml = SLOTS.map((s, idx) => {
+          const val = slotsObj[s.key] || "★";
+          const suit = idx % 2 === 0 ? "♠" : "♣";
+          return `
+            <div class="history-card">
+              <div class="history-num">${val}</div>
+              <div class="history-suit">${suit}</div>
+              <div class="history-slot">${s.key}</div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="history-day-group">
+            <div class="history-date">${formatDisplayDate(isoDate)}</div>
+            <div class="history-grid-6">${cardsHtml}</div>
+          </div>
+        `;
+      }).join("");
     });
 
     document.getElementById("verifyPinBtn").addEventListener("click", () => {
       if (!isOnlineReady()) return;
-      const pin = document.getElementById("pinInput").value.trim();
-      const status = document.getElementById("pinStatus");
-      const validPin = String(state.adminPin || ADMIN_PIN);
-      if (pin === validPin) {
-        status.className = "msg-ok";
-        status.textContent = "PIN မှန်ပါသည်။ Admin Panel ပွင့်ပါပြီ။";
-        document.getElementById("adminPanel").style.display = "block";
-      } else {
-        status.className = "msg-warn";
-        status.textContent = "ဗဟိုထိန်းချုပ်မှုကင်းသော စတော့ အားအခြေခံထားသည်";
-        document.getElementById("adminPanel").style.display = "none";
-      }
-    });
-
-    document.getElementById("saveResultBtn").addEventListener("click", async () => {
-      if (!isOnlineReady()) return;
-      const slot = document.getElementById("slotSelect").value;
-      const val = document.getElementById("resultInput").value.trim().padStart(2, "0").slice(-2);
-      if (!/^\d{2}$/.test(val)) return;
-
-      const mmt = getMyanmarNow();
-      if (!mmt) return;
-      const todayMMT = formatMMTDate(mmt);
-      const mmtStr = formatMMT(mmt);
-
-      if (state.resultsDate !== todayMMT) {
-        await set(ref(db, "sgp2d/results"), { [slot]: val });
-      } else {
-        await set(ref(db, `sgp2d/results/${slot}`), val);
-      }
-      await set(ref(db, "sgp2d/resultsDate"), todayMMT);
-      await set(ref(db, "sgp2d/publishedAt"), serverTimestamp());
-      await set(ref(db, "sgp2d/lastPublishedSlot"), slot);
-      await set(ref(db, "sgp2d/lastUpdatedTime"), `${mmtStr} (${slot})`);
-      await push(ref(db, "sgp2d_history"), { slot, value: val, time: mmtStr });
-
-      document.getElementById("adminMsg").textContent = `Saved ${slot} -> ${val}`;
-    });
-
-    document.getElementById("saveTgBtn").addEventListener("click", async () => {
-      if (!isOnlineReady()) return;
-      const tg = document.getElementById("tgInput").value.trim();
-      if (!tg.startsWith("http")) return;
-      await set(ref(db, "sgp2d/telegramLink"), tg);
-      document.getElementById("adminMsg").textContent = "Telegram link updated.";
-    });
-  </script>
-</body>
-</html>
-
+      
