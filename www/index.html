@@ -346,6 +346,8 @@
   <script>
     const ADMIN_PIN = "20261500";
     const DB_URL = "https://sgp-apk-2026-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const LS_STATE_KEY = "sgp2d_state_v1";
+    const LS_HIST_KEY = "sgp2d_history_v1";
 
     const SLOTS = [
       { key: "11:00", label: "11:00 AM", cardTime: "11:00", minutes: 11 * 60 },
@@ -366,18 +368,44 @@
       lastUpdatedTime: ""
     };
 
-    let historyCache = null;
+    let historyCache = {};
     let frozenSetVal = "2543.41";
     let frozenValVal = "3645.41";
     let frozenKey = "";
     const recordedOnceKeys = new Set();
+
+    function loadLocalCache() {
+      try {
+        const s = JSON.parse(localStorage.getItem(LS_STATE_KEY) || "null");
+        if (s && typeof s === "object") state = { ...state, ...s };
+      } catch (_) {}
+      try {
+        const h = JSON.parse(localStorage.getItem(LS_HIST_KEY) || "null");
+        if (h && typeof h === "object") historyCache = h;
+      } catch (_) {}
+      applyTelegramUI();
+    }
+
+    function saveLocalCache() {
+      try { localStorage.setItem(LS_STATE_KEY, JSON.stringify(state)); } catch (_) {}
+      try { localStorage.setItem(LS_HIST_KEY, JSON.stringify(historyCache)); } catch (_) {}
+    }
+
+    function applyTelegramUI() {
+      if (!state.telegramLink) return;
+      const btn = document.getElementById("telegramBtn");
+      const inp = document.getElementById("tgInput");
+      if (btn) btn.href = state.telegramLink;
+      if (inp && document.activeElement !== inp) inp.value = state.telegramLink;
+    }
 
     document.querySelectorAll(".nav-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
         document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
         btn.classList.add("active");
-        document.getElementById("page-" + btn.dataset.tab).classList.add("active");
+        const page = document.getElementById("page-" + btn.dataset.tab);
+        if (page) page.classList.add("active");
       });
     });
 
@@ -510,9 +538,8 @@
     }
 
     function renderHistory(data) {
-      historyCache = data;
       const list = document.getElementById("historyList");
-      if (!data) {
+      if (!data || typeof data !== "object") {
         list.className = "history-empty";
         list.textContent = "No history yet.";
         return;
@@ -572,49 +599,19 @@
       }).join("");
     }
 
-    async function recordDueSlotOnce(mmt) {
-      if (!mmt || !state.resultsDate || !state.results) return;
-      const todayMMT = formatMMTDate(mmt);
-      if (state.resultsDate !== todayMMT) return;
-
-      const nowMins = mmt.getHours() * 60 + mmt.getMinutes();
-      const existingKeys = new Set();
-      if (historyCache && typeof historyCache === "object") {
-        Object.values(historyCache).forEach(r => {
-          if (!r || !r.slot) return;
-          const d = r.date || String(r.time || "").split(" ")[0] || "";
-          if (d) existingKeys.add(`${d}_${r.slot}`);
+    async function writeHistoryOnce(onceKey, payload) {
+      if (!historyCache || typeof historyCache !== "object") historyCache = {};
+      if (historyCache[onceKey]) return;
+      historyCache[onceKey] = payload;
+      saveLocalCache();
+      renderHistory(historyCache);
+      try {
+        await fetch(`${DB_URL}/sgp2d_history/${encodeURIComponent(onceKey)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
         });
-      }
-
-      for (const s of SLOTS) {
-        const val = state.results?.[s.key];
-        if (!val || nowMins < s.minutes) continue;
-        const onceKey = `${todayMMT}_${s.key}`;
-        if (recordedOnceKeys.has(onceKey) || existingKeys.has(onceKey)) continue;
-
-        recordedOnceKeys.add(onceKey);
-        const recordPayload = {
-          date: todayMMT,
-          slot: s.key,
-          value: String(val).padStart(2, "0").slice(-2),
-          time: formatMMT(mmt)
-        };
-        try {
-          await fetch(`${DB_URL}/sgp2d_history/${encodeURIComponent(onceKey)}.json`, {
-            method: "PUT",
-            body: JSON.stringify(recordPayload)
-          });
-        } catch (_) {}
-      }
+      } catch (_) {}
     }
 
-    async function pollFirebase() {
-      try {
-        const [r1, r2] = await Promise.all([
-          fetch(`${DB_URL}/sgp2d.json`, { cache: "no-store" }),
-          fetch(`${DB_URL}/sgp2d_history.json`, { cache: "no-store" })
-        ]);
-        if (r1.ok) {
-          const data = await r1.json();
-          if (d
+    async functio
